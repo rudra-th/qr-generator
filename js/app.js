@@ -360,6 +360,14 @@
   var lastAuto = { text: '', at: 0 };
   var autoTimer = null;
 
+  /* Android's WebView reports the document as hidden the whole time the app is
+     on screen, so inside the APK window focus is the signal that the user is
+     still here. On the web it is tab visibility. */
+  function pageActive() {
+    if (window.__qrNativeApp) return document.hasFocus();
+    return !document.hidden;
+  }
+
   /* Only material that leaves the app can auto open: links and app links.
      Wi-Fi, contacts and messages always wait for a tap. */
   function autoTarget(parsed) {
@@ -383,7 +391,7 @@
 
   function maybeAutoOpen(parsed) {
     if (!Store.get().autoOpen) return;
-    if (document.hidden) return;
+    if (!pageActive()) return;
 
     var url = autoTarget(parsed);
     if (!url) return;
@@ -397,7 +405,7 @@
     clearTimeout(autoTimer);
     autoTimer = setTimeout(function () {
       autoTimer = null;
-      if (document.hidden) return;
+      if (!pageActive()) return;
       openTarget(url);
     }, 250);
   }
@@ -986,6 +994,15 @@
         toast('Camera paused while the tab was away.');
       }
     });
+
+    /* The APK's WebView never flips visibilityState, so window focus is the
+       cue that the user left the app. */
+    window.addEventListener('blur', function () {
+      if (window.__qrNativeApp && scanState === 'live') {
+        stopCamera();
+        toast('Camera paused while the app was away.');
+      }
+    });
   }
 
   /* ======================================================================
@@ -1035,7 +1052,7 @@
     text: function () {
       return '<div class="form-grid"><div class="field">' +
         '<label for="f_text">Text or link</label>' +
-        '<textarea id="f_text" rows="4" placeholder="https://example.com or any text" spellcheck="false"></textarea>' +
+        '<textarea id="f_text" rows="4" placeholder="https://example.com or any text" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea>' +
         '</div></div>';
     },
     wifi: function () {
@@ -1473,7 +1490,11 @@
 
     el.verifyBtn.addEventListener('click', verifyCreate);
 
-    if (!navigator.share && !(window.Native && window.Native.shareFile)) el.shareBtn.hidden = true;
+    /* The markup ships the button hidden; reveal it wherever the platform can
+       actually hand an image to another app. */
+    var canShare = !!navigator.share ||
+      !!(window.Native && typeof window.Native.shareFile === 'function');
+    el.shareBtn.hidden = !canShare;
   }
 
   var LOGO_MAX = 8 * 1024 * 1024;
@@ -1894,7 +1915,10 @@
 
   function registerWorker() {
     /* Never on file://: service workers are https/http only, and the open-from-
-       disk promise must keep working without one. */
+       disk promise must keep working without one. Inside the APK the bundled
+       files already are the offline copy, and a cached worker would pin the
+       previous version's code across an update. */
+    if (window.__qrNativeApp) return;
     if (!('serviceWorker' in navigator) || window.location.protocol === 'file:') return;
 
     window.addEventListener('load', function () {

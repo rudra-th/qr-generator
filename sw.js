@@ -8,7 +8,7 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_VERSION = 'v8';
+var CACHE_VERSION = 'v13';
 var CACHE_PREFIX = 'qr-offline-';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 

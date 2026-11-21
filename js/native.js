@@ -8,7 +8,27 @@
   var Cap = global.Capacitor;
   if (!Cap || typeof Cap.isNativePlatform !== 'function' || !Cap.isNativePlatform()) return;
 
-  var plugin = Cap.registerPlugin('QrNative');
+  /* The bundled copy is already the offline copy, and a service worker here
+     would keep serving the previous APK's files after an update. app.js reads
+     this flag and skips registration. */
+  global.__qrNativeApp = true;
+  if (global.navigator && global.navigator.serviceWorker) {
+    try {
+      global.navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { reg.unregister(); });
+      }).catch(function () {});
+    } catch (error) {}
+  }
+
+  /* Capacitor 8 no longer exposes registerPlugin on the global: plugins are
+     created through the ESM entry point and the native ones are already on
+     Capacitor.Plugins by the time the page runs. Older bridges still offer
+     registerPlugin, so use it only as a fallback. */
+  var plugin = Cap.Plugins && Cap.Plugins.QrNative;
+  if (!plugin && typeof Cap.registerPlugin === 'function') {
+    plugin = Cap.registerPlugin('QrNative');
+  }
+  if (!plugin) return;
 
   /* The APK already is the app; its download row would point at a file that
      is deliberately not bundled inside it. */
@@ -22,7 +42,11 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     var color = meta ? meta.getAttribute('content') : '#f6f3ec';
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    plugin.setTheme({ color: color, dark: dark }).catch(function () {});
+    try {
+      plugin.setTheme({ color: color, dark: dark }).catch(function () {});
+    } catch (error) {
+      /* Cosmetics only — never let a bridge hiccup stop the actions below. */
+    }
   }
 
   syncSystemBars();

@@ -19,38 +19,38 @@ public class MainActivity extends BridgeActivity {
 
     private View contentRoot;
     private View webView;
+    private View webFrame;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        /* Android 15+ draws every app edge to edge whether it asks or not. Doing
-           it deliberately on older releases too keeps one layout rule instead of
-           two, and the insets listener below gives the page a normal viewport. */
-        EdgeToEdge.enable(this);
         registerPlugin(QrNativePlugin.class);
         super.onCreate(savedInstanceState);
 
+        /* Android 15+ draws every app edge to edge whether it asks or not. Doing
+           it deliberately on older releases too keeps one layout rule instead of
+           two, and the insets listener below gives the page a normal viewport.
+           Called after super so the window is built from the no-action-bar
+           theme; enabling it earlier installs the decor too soon. */
+        EdgeToEdge.enable(this);
+
         contentRoot = findViewById(android.R.id.content);
         webView = getBridge() == null ? null : getBridge().getWebView();
+        /* Padding on a WebView does not inset the rendered page — the native
+           renderer paints over it. The container around it does. */
+        webFrame = webView != null && webView.getParent() instanceof View
+            ? (View) webView.getParent()
+            : null;
 
-        if (contentRoot != null && webView != null) {
+        if (contentRoot != null && webFrame != null) {
             ViewCompat.setOnApplyWindowInsetsListener(contentRoot, (view, insets) -> {
                 Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars()
                         | WindowInsetsCompat.Type.displayCutout()
                 );
 
-                /* From Android 11 the window no longer shrinks for the keyboard,
-                   so the inset has to become padding. Older releases still resize
-                   the content area, and padding there would leave a gap. */
-                int bottom = bars.bottom;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    bottom = Math.max(bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom);
-                }
-
-                /* Pad rather than consume: the page keeps a viewport that starts
-                   below the status bar and ends above the navigation bar, so the
-                   tab bar and the settings sheet stay reachable. */
-                webView.setPadding(bars.left, bars.top, bars.right, bottom);
+                /* adjustResize still shrinks the window for the keyboard, so
+                   adding the IME inset here too would leave a dead band. */
+                webFrame.setPadding(bars.left, bars.top, bars.right, bars.bottom);
                 return insets;
             });
             ViewCompat.requestApplyInsets(contentRoot);
@@ -72,6 +72,7 @@ public class MainActivity extends BridgeActivity {
         final int background = parsed;
         runOnUiThread(() -> {
             if (contentRoot != null) contentRoot.setBackgroundColor(background);
+            if (webFrame != null) webFrame.setBackgroundColor(background);
             if (webView != null) webView.setBackgroundColor(background);
 
             Window window = getWindow();
