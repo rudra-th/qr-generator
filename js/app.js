@@ -827,8 +827,9 @@
     if (!vcf) return;
     var name = ((parsed.fields && parsed.fields.name) || 'contact')
       .replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'contact';
-    downloadBlob(new Blob([vcf], { type: 'text/vcard' }), name + '.vcf');
-    toast('Contact file saved.');
+    downloadBlob(new Blob([vcf], { type: 'text/vcard' }), name + '.vcf').then(function (ok) {
+      toast(ok ? 'Contact file saved.' : 'Could not save the contact file.', !ok);
+    });
   }
 
   /* ---------- image input ---------- */
@@ -1380,7 +1381,12 @@
       if (!lastText) return;
       canvasBlob().then(function (blob) {
         if (!blob) return;
-        downloadBlob(blob, 'qr-code.png');
+        return downloadBlob(blob, 'qr-code.png');
+      }).then(function (ok) {
+        if (ok === false) {
+          setStatus('Could not save the PNG to Downloads.', true);
+          return;
+        }
         setStatus('Saved to your downloads.');
         rememberCreated();
       });
@@ -1397,9 +1403,14 @@
         logoUrl: create.logoUrl
       });
       if (!markup) return;
-      downloadBlob(new Blob([markup], { type: 'image/svg+xml' }), 'qr-code.svg');
-      setStatus('Saved to your downloads.');
-      rememberCreated();
+      downloadBlob(new Blob([markup], { type: 'image/svg+xml' }), 'qr-code.svg').then(function (ok) {
+        if (ok === false) {
+          setStatus('Could not save the SVG to Downloads.', true);
+          return;
+        }
+        setStatus('Saved to your downloads.');
+        rememberCreated();
+      });
     });
 
     el.copyBtn.addEventListener('click', function () {
@@ -1429,6 +1440,18 @@
       if (!lastText) return;
       canvasBlob().then(function (blob) {
         if (!blob) return;
+
+        if (window.Native && typeof window.Native.shareFile === 'function') {
+          blobToBase64(blob).then(function (base64) {
+            return window.Native.shareFile(base64, 'qr-code.png', 'image/png');
+          }).then(function () {
+            rememberCreated();
+          }).catch(function () {
+            setStatus('Could not open the share sheet.', true);
+          });
+          return;
+        }
+
         var file = null;
         try { file = new File([blob], 'qr-code.png', { type: 'image/png' }); } catch (e) {}
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1438,16 +1461,19 @@
             if (err && err.name === 'AbortError') return;
           });
         } else {
-          downloadBlob(blob, 'qr-code.png');
-          setStatus('This browser cannot share images — downloaded it instead.', true);
-          rememberCreated();
+          downloadBlob(blob, 'qr-code.png').then(function (ok) {
+            setStatus(ok
+              ? 'This browser cannot share images \u2014 downloaded it instead.'
+              : 'Could not save the image.', !ok);
+            if (ok) rememberCreated();
+          });
         }
       });
     });
 
     el.verifyBtn.addEventListener('click', verifyCreate);
 
-    if (!navigator.share) el.shareBtn.hidden = true;
+    if (!navigator.share && !(window.Native && window.Native.shareFile)) el.shareBtn.hidden = true;
   }
 
   var LOGO_MAX = 8 * 1024 * 1024;
@@ -1787,7 +1813,33 @@
     });
   }
 
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var result = String(reader.result || '');
+        var comma = result.indexOf(',');
+        resolve(comma === -1 ? '' : result.slice(comma + 1));
+      };
+      reader.onerror = function () { reject(reader.error || new Error('read failed')); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  /* The APK has no download manager behind an <a download>, so the native
+     bridge writes to Downloads through MediaStore instead. Resolves false
+     when the save failed, so callers can keep their status line honest. */
   function downloadBlob(blob, filename) {
+    if (window.Native && typeof window.Native.saveFile === 'function') {
+      return blobToBase64(blob).then(function (base64) {
+        return window.Native.saveFile(base64, filename, blob.type || 'application/octet-stream');
+      }).then(function () {
+        return true;
+      }).catch(function () {
+        return false;
+      });
+    }
+
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -1796,6 +1848,7 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    return Promise.resolve(true);
   }
 
   /* ======================================================================

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">QR / Offline</string>
+    <string name="title_activity_main">QR / Offline</string>
+    <string name="package_name">com.rudra.qroffline</string>
+    <string name="custom_url_scheme">com.rudra.qroffline</string>
+</resources>

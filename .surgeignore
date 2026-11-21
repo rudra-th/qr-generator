@@ -1,0 +1,10 @@
+# The native shell is not part of the website. Keep the deploy small and the
+# APK's build output off the public origin.
+app/
+node_modules/
+tests/
+*.jks
+*.keystore
+keystore.properties
+credentials.txt
+.git/

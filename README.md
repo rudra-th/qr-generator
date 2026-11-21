@@ -113,10 +113,13 @@ icons/               home-screen and maskable icons
 js/qr.js             encoder + payload building/parsing + SVG export
 js/scanner.js        camera lifecycle and the decode pipeline
 js/store.js          settings and history in localStorage
+js/native.js         Capacitor bridge; exits immediately on the web
 js/app.js            views, create flow, scan flow, history
 jsqr.js              vendored jsQR (Apache-2.0)
 zxing.min.js         vendored ZXing UMD (Apache-2.0), loaded on demand
 tests/qr.test.js     Node tests for payload building and parsing
+app/                 Capacitor shell used to build the signed APK
+downloads/           the signed APK served by the website
 ```
 
 - QR encoding: [qrcode.js](https://github.com/davidshimjs/qrcodejs) by Kazuhiko Arase (MIT), vendored
@@ -126,6 +129,21 @@ tests/qr.test.js     Node tests for payload building and parsing
 - Storage: `localStorage` only
 
 ZXing is injected lazily the first time it is needed, so a normal QR scan never pays for the 350KB download.
+
+### Android app
+
+The signed APK is published next to the site: **[qr-offline-1.0.apk](https://qrcodeit.surge.sh/downloads/qr-offline-1.0.apk)** (about 3.5 MB). It is the same web app bundled into a Capacitor shell, so scanning, generating, history and settings work with no network at all. The website remains the source of truth; `app/www` is generated from it at build time.
+
+```sh
+cd app
+npm install
+npm run sync           # copy the web app, then cap sync android
+npm run build:release  # signed APK
+```
+
+`app/android/keystore.properties` (gitignored) points at the release keystore. Without it, `build:release` still assembles but signs with the debug key. `npm run assets` regenerates the launcher icon and both splash themes from `icons/icon-512.png`.
+
+Native-only behaviour lives in `js/native.js` (a no-op on the web) and `app/android/app/src/main/java/com/rudra/qroffline/QrNativePlugin.java`: Downloads through MediaStore, the system share sheet, and `ACTION_VIEW` for links and custom schemes. The camera permission and `captureInput` let **Take photo** open the camera, while **Choose image** opens the system picker.
 
 ### Updating a deploy
 

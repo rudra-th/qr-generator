@@ -8,7 +8,7 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_VERSION = 'v5';
+var CACHE_VERSION = 'v7';
 var CACHE_PREFIX = 'qr-offline-';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -21,6 +21,7 @@ var PRECACHE = [
   './js/qr.js',
   './js/scanner.js',
   './js/store.js',
+  './js/native.js',
   './jsqr.js',
   './zxing.min.js',
   './icons/icon-192.png',

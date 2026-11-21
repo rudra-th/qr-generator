@@ -5,3 +5,12 @@ CNAME
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Capacitor / Android build
+app/node_modules/
+app/www/
+app/android/local.properties
+app/android/keystore.properties
+*.jks
+*.keystore
+credentials.txt

@@ -2,3 +2,9 @@
 # Git stores LF; checkouts stay LF too, so a Windows clone does not report
 # every file as modified.
 * text=auto eol=lf
+
+# Binary assets: never normalise or merge these as text.
+*.apk binary
+*.png binary
+*.jks binary
+*.keystore binary

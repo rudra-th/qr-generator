@@ -1,0 +1,22 @@
+{
+  "name": "qr-offline-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QR / Offline — Android shell around the offline web app",
+  "scripts": {
+    "copy": "node scripts/copy-web.js",
+    "assets": "node scripts/make-assets.js",
+    "sync": "npm run copy && cap sync android",
+    "open": "cap open android",
+    "build:debug": "npm run sync && cd android && gradlew.bat assembleDebug",
+    "build:release": "npm run sync && cd android && gradlew.bat assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2",
+    "sharp": "^0.35.5"
+  }
+}
