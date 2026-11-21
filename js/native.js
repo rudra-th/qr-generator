@@ -15,6 +15,25 @@
   var downloadRow = document.getElementById('androidDownload');
   if (downloadRow) downloadRow.hidden = true;
 
+  /* Paint the strip behind the status and navigation bars with the page's own
+     background, and flip the bar icons to match. The meta tag is the single
+     place the app already publishes its resolved theme colour. */
+  function syncSystemBars() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    var color = meta ? meta.getAttribute('content') : '#f6f3ec';
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    plugin.setTheme({ color: color, dark: dark }).catch(function () {});
+  }
+
+  syncSystemBars();
+  if (window.MutationObserver) {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      new MutationObserver(syncSystemBars)
+        .observe(meta, { attributes: true, attributeFilter: ['content'] });
+    }
+  }
+
   global.Native = {
     openExternal: function (url) {
       return plugin.openExternal({ url: String(url) });

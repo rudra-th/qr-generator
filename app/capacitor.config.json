@@ -3,9 +3,7 @@
   "appName": "QR / Offline",
   "webDir": "www",
   "android": {
-    "captureInput": true,
-    "webContentsDebuggingEnabled": true,
-    "adjustMarginsForEdgeToEdge": "auto"
+    "webContentsDebuggingEnabled": true
   },
   "server": {
     "androidScheme": "https"

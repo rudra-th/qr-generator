@@ -74,6 +74,17 @@ public class QrNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setTheme(PluginCall call) {
+        String color = call.getString("color", "#f6f3ec");
+        boolean dark = Boolean.TRUE.equals(call.getBoolean("dark", false));
+
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).applyThemeChrome(color, dark);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
     public void saveFile(PluginCall call) {
         String data = call.getString("base64");
         if (data == null || data.isEmpty()) {
