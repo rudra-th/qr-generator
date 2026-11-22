@@ -2,9 +2,6 @@
   "appId": "com.rudra.qroffline",
   "appName": "QR / Offline",
   "webDir": "www",
-  "android": {
-    "webContentsDebuggingEnabled": true
-  },
   "server": {
     "androidScheme": "https"
   }

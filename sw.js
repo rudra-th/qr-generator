@@ -8,7 +8,7 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_VERSION = 'v13';
+var CACHE_VERSION = 'v14';
 var CACHE_PREFIX = 'qr-offline-';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -111,6 +111,11 @@ self.addEventListener('fetch', function (event) {
   /* Only our own files. Search, links and anything else must go straight to
      the network, untouched. */
   if (url.origin !== self.location.origin) return;
+
+  /* Downloads are large and get replaced under the same name, so they must
+     never come from the cache — a re-released APK would otherwise never reach
+     a returning visitor. Let the browser handle them normally. */
+  if (url.pathname.indexOf('/downloads/') === 0) return;
 
   if (request.mode === 'navigate') {
     /* Network first: a deploy is picked up on the next load. Offline — or when

@@ -368,12 +368,13 @@
     return !document.hidden;
   }
 
-  /* Only material that leaves the app can auto open: links and app links.
-     Wi-Fi, contacts and messages always wait for a tap. */
+  /* Only plain web links auto open. A custom scheme is an action another app
+     performs — upi:// can move money, market:// can install — so it always
+     waits for a deliberate tap. */
   function autoTarget(parsed) {
     if (!parsed || !parsed.href) return '';
-    if (parsed.kind === 'url' || parsed.kind === 'app') return parsed.href;
-    return '';
+    if (parsed.kind !== 'url') return '';
+    return /^https?:\/\//i.test(parsed.href) ? parsed.href : '';
   }
 
   /* In the APK a small bridge takes over so http(s) opens in a Custom Tab and
