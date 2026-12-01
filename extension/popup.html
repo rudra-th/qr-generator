@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR / Offline</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+<header class="bar">
+  <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="2" y="2" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/>
+    <rect x="15" y="2" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/>
+    <rect x="2" y="15" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/>
+    <rect x="5" y="5" width="1.6" height="1.6" fill="currentColor"/>
+    <rect x="18" y="5" width="1.6" height="1.6" fill="currentColor"/>
+    <rect x="5" y="18" width="1.6" height="1.6" fill="currentColor"/>
+    <path d="M15 15h2.4v2.4H15zM19.6 15H22v2.4h-2.4zM15 19.6h2.4V22H15zM19.6 19.6H22V22h-2.4z" fill="currentColor"/>
+  </svg>
+  <span class="wordmark">QR<span class="slash">/</span>Offline</span>
+  <span class="spacer"></span>
+  <span class="badge" title="Everything runs on this device">on-device</span>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Mode">
+  <button role="tab" id="tab-page" aria-selected="true" aria-controls="panel-page" data-view="page">Page</button>
+  <button role="tab" id="tab-create" aria-selected="false" aria-controls="panel-create" data-view="create" tabindex="-1">Create</button>
+  <button role="tab" id="tab-scan" aria-selected="false" aria-controls="panel-scan" data-view="scan" tabindex="-1">Scan</button>
+  <button role="tab" id="tab-settings" aria-selected="false" aria-controls="panel-settings" data-view="settings" tabindex="-1">Settings</button>
+</nav>
+
+<main>
+
+  <section class="panel" id="panel-page" role="tabpanel" aria-labelledby="tab-page">
+
+    <div class="plate">
+      <canvas id="pageCanvas" width="512" height="512" role="img" aria-label="QR code for this page"></canvas>
+      <p class="plate-note" id="pageNote" hidden></p>
+    </div>
+
+    <div class="identity">
+      <p class="identity-title" id="pageTitle">Reading this tab…</p>
+      <p class="identity-url" id="pageUrl"></p>
+    </div>
+
+    <div class="row" id="pageActions" hidden>
+      <button class="btn" id="pagePng" type="button">PNG</button>
+      <button class="btn" id="pageSvg" type="button">SVG</button>
+      <button class="btn" id="pageCopy" type="button">Copy</button>
+      <button class="btn" id="pageEdit" type="button">Edit</button>
+    </div>
+
+    <button class="linkbtn" id="pageScanLink" type="button" hidden>
+      Look for codes on this page
+    </button>
+  </section>
+
+  <section class="panel" id="panel-create" role="tabpanel" aria-labelledby="tab-create" hidden>
+
+    <div class="plate plate-sm">
+      <canvas id="createCanvas" width="512" height="512" role="img" aria-label="QR code preview"></canvas>
+      <p class="plate-note" id="createNote">Fill in the form to see the code.</p>
+    </div>
+
+    <div class="chips" id="typeChips" role="tablist" aria-label="Content type"></div>
+
+    <div class="form" id="formArea"></div>
+
+    <div class="row row-tight">
+      <label class="select">
+        <span class="sr-only">Image size</span>
+        <select id="sizeSelect">
+          <option value="256">256 px</option>
+          <option value="512" selected>512 px</option>
+          <option value="1024">1024 px</option>
+        </select>
+      </label>
+      <button class="btn btn-quiet" id="logoBtn" type="button">Add logo</button>
+      <button class="btn btn-quiet" id="logoClear" type="button" hidden>Remove</button>
+      <input type="file" id="logoInput" accept="image/*" class="sr-only">
+    </div>
+
+    <div class="row">
+      <button class="btn btn-primary" id="createPng" type="button">PNG</button>
+      <button class="btn" id="createSvg" type="button">SVG</button>
+      <button class="btn" id="createCopy" type="button">Copy</button>
+    </div>
+
+    <p class="status" id="createStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" hidden>
+
+    <button class="btn btn-primary btn-tall" id="scanPage" type="button">Find codes on this page</button>
+
+    <div class="row">
+      <button class="btn" id="scanImage" type="button">Choose an image…</button>
+      <button class="btn" id="scanPaste" type="button">Paste</button>
+    </div>
+
+    <p class="status" id="scanStatus" role="status" aria-live="polite">
+      Codes are read on this device. Nothing is uploaded.
+    </p>
+
+    <div class="permission" id="permission" hidden>
+      <p id="permissionText"></p>
+      <button class="btn btn-quiet" id="permissionBtn" type="button">Allow this site</button>
+    </div>
+
+    <ul class="results" id="scanResults"></ul>
+
+    <input type="file" id="imageFile" accept="image/*" class="sr-only">
+  </section>
+
+  <section class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+
+    <div class="settings">
+
+      <div class="setting">
+        <p class="setting-label" id="lbl-theme">Appearance</p>
+        <div class="seg" id="setTheme" role="group" aria-labelledby="lbl-theme">
+          <button type="button" data-value="system">System</button>
+          <button type="button" data-value="light">Light</button>
+          <button type="button" data-value="dark">Dark</button>
+        </div>
+      </div>
+
+      <div class="setting">
+        <p class="setting-label" id="lbl-ecc">Error correction</p>
+        <p class="setting-note">Higher levels survive damage and logos, but hold less text.</p>
+        <div class="seg" id="setEcc" role="group" aria-labelledby="lbl-ecc">
+          <button type="button" data-value="L">L</button>
+          <button type="button" data-value="M">M</button>
+          <button type="button" data-value="Q">Q</button>
+          <button type="button" data-value="H">H</button>
+        </div>
+      </div>
+
+      <div class="setting">
+        <p class="setting-label" id="lbl-size">Size</p>
+        <div class="seg" id="setSize" role="group" aria-labelledby="lbl-size">
+          <button type="button" data-value="256">256</button>
+          <button type="button" data-value="512">512</button>
+          <button type="button" data-value="1024">1024</button>
+        </div>
+      </div>
+
+      <div class="setting">
+        <p class="setting-label">Colours</p>
+        <div class="color-row">
+          <label class="color">
+            <input type="color" id="setFg" value="#17150f">
+            <span>Modules</span>
+          </label>
+          <label class="color">
+            <input type="color" id="setBg" value="#ffffff">
+            <span>Background</span>
+          </label>
+          <button class="btn btn-quiet" id="setSwap" type="button">Swap</button>
+        </div>
+        <p class="setting-note setting-warn" id="setContrast" hidden></p>
+      </div>
+
+      <div class="setting">
+        <p class="setting-label">On open</p>
+        <label class="switch">
+          <input type="checkbox" id="setAutoCopy">
+          <span>Copy the page code to the clipboard</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="setAutoScan">
+          <span>Scan the page straight away</span>
+        </label>
+      </div>
+
+      <div class="setting">
+        <p class="setting-label">Scanning</p>
+        <label class="switch">
+          <input type="checkbox" id="setScreenshot">
+          <span>Also read the visible screen</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="setDeepScan">
+          <span>Look for several codes at once</span>
+        </label>
+        <div class="inline">
+          <label for="setHighlight">Highlight found codes</label>
+          <select id="setHighlight">
+            <option value="0">Off</option>
+            <option value="3">3 s</option>
+            <option value="6">6 s</option>
+            <option value="12">12 s</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-quiet btn-tall" id="setReset" type="button">Reset to defaults</button>
+
+      <p class="setting-note setting-foot">
+        Stored in this browser only. Nothing is uploaded, ever.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  No account, no analytics. Everything stays in this browser.
+</footer>
+
+<div class="toast" id="toast" data-show="false" role="status" aria-live="polite"></div>
+
+<script src="lib/qr.js"></script>
+<script src="lib/jsqr.js"></script>
+<script src="lib/decode.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "QR / Offline",
+  "short_name": "QR",
+  "version": "1.0.0",
+  "description": "A QR code for this page, and every QR code already on it — decoded on your own machine.",
+  "minimum_chrome_version": "102",
+
+  "action": {
+    "default_title": "QR / Offline",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "background": { "service_worker": "background.js" },
+
+  "permissions": ["activeTab", "scripting", "contextMenus", "storage", "clipboardRead", "clipboardWrite"],
+
+  "optional_host_permissions": ["*://*/*"],
+
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Q",
+        "mac": "Command+Shift+Q"
+      },
+      "description": "Open QR / Offline"
+    }
+  }
+}
