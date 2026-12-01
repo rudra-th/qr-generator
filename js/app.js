@@ -477,8 +477,8 @@
       });
     }
 
-    /* The same two on every kind: take the payload into Create, and hand the
-       text to the OS share sheet. */
+    /* The same on every kind: take the payload into Create, and hand it to the
+       OS share sheet — as readable text, and as the original code image. */
     if (parsed.text) {
       actions.push({
         label: 'Edit in Create', icon: 'edit',
@@ -489,6 +489,13 @@
         actions.push({
           label: 'Share', icon: 'share',
           run: function () { shareResult(parsed); }
+        });
+      }
+
+      if (canShareImage()) {
+        actions.push({
+          label: 'Share QR image', icon: 'image',
+          run: function () { shareResultImage(parsed); }
         });
       }
     }
@@ -543,6 +550,67 @@
       /* Dismissing the sheet is not a failure worth reporting. */
       if (err && err.name === 'AbortError') return;
       toast('Could not open the share sheet.', true);
+    });
+  }
+
+  /* Sharing a picture needs its own check: a browser can have navigator.share
+     and still refuse files. */
+  function canShareImage() {
+    if (window.Native && typeof window.Native.shareFile === 'function') return true;
+    if (!navigator.share || !navigator.canShare || typeof File === 'undefined') return false;
+
+    try {
+      var probe = new File([new Blob(['x'])], 'p.png', { type: 'image/png' });
+      return !!navigator.canShare({ files: [probe] });
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* The picture carries the original payload, so whoever receives it can scan
+     it and get the same link, Wi-Fi join or contact — not a description. */
+  function shareResultImage(parsed) {
+    if (!parsed.text) return;
+
+    var canvas = document.createElement('canvas');
+    var info = QR.draw(canvas, { text: parsed.text, size: 512 });
+    if (!info.ok) {
+      toast('This code is too long to draw again.', true);
+      return;
+    }
+
+    canvas.toBlob(function (blob) {
+      if (!blob) {
+        toast('Could not draw the code.', true);
+        return;
+      }
+      shareBlob(blob, 'qr-code.png', parsed.title || 'QR code');
+    }, 'image/png');
+  }
+
+  function shareBlob(blob, name, title) {
+    if (window.Native && typeof window.Native.shareFile === 'function') {
+      blobToBase64(blob).then(function (base64) {
+        return window.Native.shareFile(base64, name, blob.type || 'image/png');
+      }).catch(function () {
+        toast('Could not open the share sheet.', true);
+      });
+      return;
+    }
+
+    var file = null;
+    try { file = new File([blob], name, { type: blob.type || 'image/png' }); } catch (e) {}
+
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: title }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        toast('Could not open the share sheet.', true);
+      });
+      return;
+    }
+
+    downloadBlob(blob, name).then(function (ok) {
+      toast(ok ? 'Saved the code image.' : 'Could not save the image.', !ok);
     });
   }
 
