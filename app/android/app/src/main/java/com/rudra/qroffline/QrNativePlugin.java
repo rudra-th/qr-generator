@@ -158,6 +158,32 @@ public class QrNativePlugin extends Plugin {
         }
     }
 
+    @PluginMethod
+    public void shareText(PluginCall call) {
+        String text = call.getString("text");
+        if (text == null || text.trim().isEmpty()) {
+            call.reject("Nothing to share");
+            return;
+        }
+
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_TEXT, text);
+        send.putExtra(Intent.EXTRA_SUBJECT, call.getString("title", "QR code"));
+
+        Intent chooser = Intent.createChooser(send, "Share");
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        getActivity().runOnUiThread(() -> {
+            try {
+                getContext().startActivity(chooser);
+                call.resolve();
+            } catch (Exception error) {
+                call.reject("Could not open the share sheet", error);
+            }
+        });
+    }
+
     private Uri writeToDownloads(String name, String mime, byte[] bytes) throws IOException {
         Context context = getContext();
 

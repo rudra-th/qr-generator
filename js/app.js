@@ -478,14 +478,14 @@
     }
 
     /* The same two on every kind: take the payload into Create, and hand the
-       text to the OS share sheet where the browser has one. */
+       text to the OS share sheet. */
     if (parsed.text) {
       actions.push({
         label: 'Edit in Create', icon: 'edit',
         run: function () { createFromResult(parsed); }
       });
 
-      if (navigator.share) {
+      if (canShare()) {
         actions.push({
           label: 'Share', icon: 'share',
           run: function () { shareResult(parsed); }
@@ -496,12 +496,50 @@
     return actions;
   }
 
+  /* Mobile browsers and desktop Chrome implement the Web Share API, but an
+     Android WebView does not — so the APK would otherwise never offer Share.
+     There the native chooser takes over (js/native.js, QrNative.shareText). */
+  function canShare() {
+    return !!navigator.share ||
+      !!(window.Native && typeof window.Native.shareText === 'function');
+  }
+
+  /* Share what the panel shows. A raw WIFI:T:…;P:…;; string is unreadable in
+     a chat, and a vCard is noise unless the receiving app parses it. */
+  function shareTextFor(parsed) {
+    var f = parsed.fields || {};
+
+    if (parsed.kind === 'wifi') {
+      return 'Wi-Fi: ' + (f.ssid || parsed.title) + '\n' +
+        (f.pass ? 'Password: ' + f.pass : 'No password');
+    }
+
+    if (parsed.kind === 'contact') {
+      return [f.name || parsed.title, f.phone, f.email, f.org]
+        .filter(Boolean).join('\n');
+    }
+
+    return parsed.text || '';
+  }
+
   function shareResult(parsed) {
-    if (!navigator.share) return;
-    navigator.share({
-      title: parsed.title || 'QR code',
-      text: parsed.text
-    }).catch(function (err) {
+    var text = shareTextFor(parsed);
+    if (!text) return;
+
+    var title = parsed.title || 'QR code';
+
+    if (window.Native && typeof window.Native.shareText === 'function') {
+      try {
+        Promise.resolve(window.Native.shareText(text, title)).catch(function () {
+          toast('Could not open the share sheet.', true);
+        });
+      } catch (e) {
+        toast('Could not open the share sheet.', true);
+      }
+      return;
+    }
+
+    navigator.share({ title: title, text: text }).catch(function (err) {
       /* Dismissing the sheet is not a failure worth reporting. */
       if (err && err.name === 'AbortError') return;
       toast('Could not open the share sheet.', true);

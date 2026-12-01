@@ -67,6 +67,12 @@
     },
     shareFile: function (base64, name, mime) {
       return plugin.shareFile({ base64: base64, name: name, mime: mime });
+    },
+    shareText: function (text, title) {
+      return plugin.shareText({
+        text: String(text),
+        title: String(title || 'QR code')
+      });
     }
   };
 
