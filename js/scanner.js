@@ -39,7 +39,10 @@
   var detectorTried = false;
 
   var zxingLoading = null;
-  var zxingReady = false;
+  /* zxing.min.js is bundled and loaded with the page, so the first scan never
+     waits on a network hop (and works with the phone in aeroplane mode). The
+     loader below is only a fallback for a host that did not include the tag. */
+  var zxingReady = !!(global.ZXing && global.ZXing.MultiFormatReader);
   var zxingBroken = false;
 
   /* ---------- native BarcodeDetector ---------- */
@@ -70,7 +73,7 @@
       .catch(function () { return null; });
   }
 
-  /* ---------- ZXing, loaded on demand ---------- */
+  /* ---------- ZXing fallback loader ---------- */
   function loadZXing() {
     if (zxingReady) return Promise.resolve(global.ZXing);
     if (zxingBroken) return Promise.reject(new Error('zxing-unavailable'));
