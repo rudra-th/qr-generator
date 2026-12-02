@@ -1,0 +1,22 @@
+{
+  "id": "qr-offline",
+  "name": "QR / Offline",
+  "description": "An offline QR scanner and generator. Read QR codes and common 1D barcodes, or make codes for links, Wi-Fi, contacts, email, phone, SMS and locations. Wi-Fi results can be added through Android's own add-network screen; contacts open the contact importer. No account, no analytics, no upload — it works with Wi-Fi off.",
+  "icon": "https://raw.githubusercontent.com/rudra-th/qr-generator/main/icons/icon-512.png",
+  "version": "Latest",
+  "latestVersion": "Latest",
+  "downloadUrl": "#",
+  "repoUrl": "https://github.com/rudra-th/qr-generator",
+  "githubRepo": "rudra-th/qr-generator",
+  "releaseKeyword": "qr-offline",
+  "packageName": "com.rudra.qroffline",
+  "category": "Utility",
+  "platform": "Android",
+  "size": "Varies",
+  "author": "Rudra",
+  "screenshots": [
+    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/app-phone.png",
+    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/app.png",
+    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/landing-phone.png"
+  ]
+}

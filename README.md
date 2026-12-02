@@ -8,7 +8,7 @@ Everything runs in the tab. No account, no upload, no API, no analytics. Turn th
 [![Tests](https://img.shields.io/badge/tests-20%20passing-17150f?style=flat-square)](tests/qr.test.js)
 [![License](https://img.shields.io/github/license/rudra-th/qr-generator?style=flat-square&color=ff5a1f)](LICENSE)
 
-**[Open the app](https://qrcodeit.surge.sh/app.html)** · **[Get the APK](https://qrcodeit.surge.sh/downloads/qr-offline-1.1.apk)** · **[Chrome extension](extension/)** · **[Releases](https://github.com/rudra-th/qr-generator/releases)**
+**[Open the app](https://qrcodeit.surge.sh/app.html)** · **[Get the APK](https://qrcodeit.surge.sh/downloads/qr-offline-1.1.apk)** · **[Chrome extension](extension/)** · **[Privacy](https://qrcodeit.surge.sh/privacy.html)** · **[Releases](https://github.com/rudra-th/qr-generator/releases)**
 
 ![The landing page](docs/screenshots/landing.png)
 
@@ -130,6 +130,7 @@ The live loop measures its own decode time and backs off the resolution on slow 
 
 ```
 index.html              landing page (hero, scan scene, make scene, proof)
+privacy.html            privacy policy: what is stored, and where
 landing.css             landing styles and scroll-scene mappings
 landing.js              live hero code, scenes, downloads
 app.html                the app shell: three views, result panel, settings
@@ -147,7 +148,8 @@ tests/qr.test.js        20 Node tests for payloads, parsing and colour maths
 extension/              the Chrome extension (own README)
 app/                    Capacitor shell used to build the signed APK
 downloads/              the signed APK and the extension zip
-docs/                   design notes and screenshots
+docs/                   design notes, screenshots, store listing and publishing guide
+fastlane/               Android store metadata (icon, screenshots, descriptions)
 ```
 
 ---
@@ -207,6 +209,14 @@ Every shipped version is tagged and published with a changelog and the signed AP
 `1.1.0` rebuilds the extension around two tabs (Create and Scan) with real fields, persistent clickable highlights and a one-time all-sites grant, and makes the app act on what it reads: Android's own add-network screen for a Wi-Fi code, the contact importer for a vCard, and a real system clipboard read for **Paste**. The landing page asks for the same fields instead of payload text.
 
 `1.0.0` is the first public release: the offline web app, the landing page, the signed Android build and the Chrome extension.
+
+### Store listings
+
+The APK and the extension are being submitted to the FOSS Android stores first,
+then the browser stores and Google Play. The checklist, the listing copy and
+the Orion catalogue entry are in [`docs/publishing.md`](docs/publishing.md) and
+[`docs/store-listing.md`](docs/store-listing.md). Until a listing is live, the
+downloads above are the canonical ones.
 
 ---
 

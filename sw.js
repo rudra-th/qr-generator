@@ -8,7 +8,7 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_VERSION = 'v19';
+var CACHE_VERSION = 'v20';
 var CACHE_PREFIX = 'qr-offline-';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -17,6 +17,7 @@ var PRECACHE = [
   './index.html',
   /* landing:start — removed from the copy that ships inside the APK */
   './app.html',
+  './privacy.html',
   './landing.css',
   './landing.js',
   /* landing:end */

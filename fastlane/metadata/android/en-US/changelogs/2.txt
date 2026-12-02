@@ -1,0 +1,6 @@
+The app now acts on what it reads.
+
+- A Wi-Fi code can add the network through Android's own add-network screen. Copy password and Open Wi-Fi settings are there when that is not possible.
+- A contact code opens Android's contact importer directly.
+- Paste reads the system clipboard in the APK, where a WebView has no clipboard prompt.
+- The Chrome extension is rebuilt around two tabs. Create opens on This page; Scan finds every code on the page and keeps clickable boxes on them.

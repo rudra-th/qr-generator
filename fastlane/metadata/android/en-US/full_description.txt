@@ -1,0 +1,36 @@
+QR / Offline scans QR codes and makes them, and it does it without a network.
+
+Point the camera at a code, choose a screenshot, paste an image, or drag one in. The frame is decoded on your device, then discarded. Nothing is uploaded, and there is no account to create.
+
+MAKE
+- Text and links, with automatic link detection
+- Wi-Fi: WPA/WPA2, WEP, or open, hidden networks included
+- Contact: a vCard 3.0 your phone can save
+- Email with subject and body, phone, SMS, location
+- Four damage levels, 256/512/1024 px output, PNG or SVG
+- Any foreground and background colour, with a contrast warning
+- A centre logo that keeps the code readable
+- Verify code: decodes the preview and compares it with what you typed
+
+SCAN
+- QR codes, plus EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF and Codabar
+- Native BarcodeDetector where it exists, then jsQR, then ZXing, all bundled, so a cold scan never waits on a download
+- A second, slower pass for a difficult frame instead of "no code found"
+- Results you can act on: open a link, add a Wi-Fi network through Android's own screen, save a contact, dial, message, or open a map pin
+- History stays on the device, and Wi-Fi passwords are never written to it
+
+PRIVATE BY CONSTRUCTION
+- No analytics, no telemetry, no cookies, no third-party scripts
+- No background requests after the page loads
+- Camera frames and chosen images are decoded in memory, never recorded
+- Works with Wi-Fi off
+
+ALSO
+- Signed Android APK, Android 7.0 (minSdk 24) and newer
+- The same app runs as a web app, an installable PWA, and a Chrome extension
+
+Source, issues and releases:
+https://github.com/rudra-th/qr-generator
+
+Privacy:
+https://qrcodeit.surge.sh/privacy.html

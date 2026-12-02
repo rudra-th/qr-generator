@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — QR / Offline</title>
+<meta name="description" content="QR / Offline collects nothing. No account, no analytics, no cookies, no uploads. Here is exactly what stays on your device.">
+<meta name="theme-color" content="#f6f3ec">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="canonical" href="https://qrcodeit.surge.sh/privacy.html">
+<link rel="stylesheet" href="landing.css">
+<style>
+  .legal {
+    padding-block: 132px clamp(64px, 10vh, 120px);
+  }
+  .legal-head {
+    display: grid;
+    gap: 22px;
+    padding-bottom: clamp(36px, 6vh, 64px);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .legal-kicker {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .legal h1 {
+    max-width: 16ch;
+    font-size: clamp(40px, 7vw, 88px);
+  }
+  .legal-lede {
+    max-width: 62ch;
+    font-size: clamp(18px, 2vw, 21px);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .legal-meta {
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  .legal-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 80px);
+    padding-block: clamp(32px, 6vh, 56px);
+    border-bottom: 1px solid var(--line);
+  }
+  .legal-grid:last-of-type { border-bottom: 0; }
+  .legal-grid h2 {
+    font-size: clamp(22px, 2.4vw, 28px);
+    line-height: 1.05;
+    letter-spacing: -.03em;
+  }
+  .legal-body { max-width: 72ch; }
+  .legal-body p + p,
+  .legal-body p + ul,
+  .legal-body ul + p,
+  .legal-body ul + ul { margin-top: 16px; }
+  .legal-body p { font-size: 17px; line-height: 1.65; color: var(--ink-2); }
+  .legal-body strong { color: var(--ink); }
+  .legal-body ul { list-style: none; display: grid; gap: 12px; }
+  .legal-body li {
+    position: relative;
+    padding-left: 26px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .legal-body li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .55em;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+  }
+  .legal-body a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .legal-body a:hover { color: var(--accent-hover); }
+  .legal-body code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: .88em;
+    padding: 2px 5px;
+    background: var(--surface-3);
+  }
+  .legal-split { display: grid; gap: 10px; }
+  @media (max-width: 760px) {
+    .legal-grid { grid-template-columns: 1fr; gap: 14px; }
+    .legal h1 { font-size: clamp(36px, 11vw, 56px); }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand" href="app.html" aria-label="QR / Offline app">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" fill="#ff5a1f"/>
+      <rect x="5" y="5" width="3" height="3" fill="#f6f3ec"/>
+      <rect x="14" y="3" width="7" height="7" fill="#17150f"/>
+      <rect x="16" y="5" width="3" height="3" fill="#f6f3ec"/>
+      <rect x="3" y="14" width="7" height="7" fill="#17150f"/>
+      <rect x="5" y="16" width="3" height="3" fill="#f6f3ec"/>
+      <rect x="14" y="14" width="3" height="3" fill="#17150f"/>
+      <rect x="18" y="18" width="3" height="3" fill="#ff5a1f"/>
+    </svg>
+    <span class="brand-name">QR<span class="brand-slash">/</span>Offline</span>
+  </a>
+  <nav class="site-nav" aria-label="Page">
+    <a href="index.html">Home</a>
+    <a href="app.html">Open the app</a>
+    <a href="https://github.com/rudra-th/qr-generator" target="_blank" rel="noopener noreferrer">Source</a>
+  </nav>
+</header>
+
+<main id="main" class="legal">
+  <div class="wrap">
+
+    <div class="legal-head">
+      <p class="legal-kicker">Privacy</p>
+      <h1>Nothing leaves your device.</h1>
+      <p class="legal-lede">QR / Offline is a scanner and a generator that run on your own machine. There is no account, no analytics, no cookie and no upload. This page says exactly what is stored, where, and for how long.</p>
+      <p class="legal-meta">Last updated 2 December 2026 · applies to the web app, the Android app and the browser extension.</p>
+    </div>
+
+    <section class="legal-grid" aria-labelledby="short">
+      <h2 id="short">The short version</h2>
+      <div class="legal-body">
+        <ul>
+          <li>No account, no sign-in, no profile.</li>
+          <li>No analytics, no telemetry, no crash reporting, no advertising.</li>
+          <li>No cookies and no third-party scripts.</li>
+          <li>Camera frames and chosen images are decoded in memory and then discarded.</li>
+          <li>Your history and settings live in your browser's <code>localStorage</code> on your device.</li>
+          <li>Wi-Fi passwords are never written to history.</li>
+          <li>Nothing is sent anywhere unless you press something that opens an outside app or site.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="legal-grid" aria-labelledby="stored">
+      <h2 id="stored">What is stored on your device</h2>
+      <div class="legal-body">
+        <p>The app keeps two things in <code>localStorage</code>, which belongs to this site and never leaves the device:</p>
+        <ul>
+          <li><strong>Settings</strong> — your theme, damage level, output size, colours, and scanner preferences.</li>
+          <li><strong>History</strong> — the codes you made or read, so you can open them again. Wi-Fi entries in history store the network name but <strong>not</strong> the password.</li>
+        </ul>
+        <p>There is no server copy. Clearing site data in your browser, or clearing the app's storage on Android, deletes both. Uninstalling the app deletes them with it.</p>
+      </div>
+    </section>
+
+    <section class="legal-grid" aria-labelledby="camera">
+      <h2 id="camera">Camera and images</h2>
+      <div class="legal-body">
+        <p>The camera is used only while the scanner is open, and only after your browser or Android asks for permission. Each frame is decoded in memory by JavaScript on your device. Frames are not recorded, saved, or sent anywhere.</p>
+        <p>When you choose a photo, paste an image, or drag one in, that file is read into memory, decoded and discarded. The original file is untouched.</p>
+        <p>No face detection, no location tagging, and no image is ever uploaded.</p>
+      </div>
+    </section>
+
+    <section class="legal-grid" aria-labelledby="android">
+      <h2 id="android">The Android app</h2>
+      <div class="legal-body">
+        <p>The APK is the same app in a small native shell. It asks for:</p>
+        <ul>
+          <li><strong>Camera</strong> — to scan a code. Optional; you can use images instead.</li>
+          <li><strong>Internet</strong> — present because the native shell serves the bundled files to its own WebView from <code>localhost</code>. The app makes no remote requests of its own.</li>
+          <li><strong>Storage, Android 9 and older only</strong> — to save a PNG or SVG to Downloads. Android 10 and newer needs no permission for this.</li>
+        </ul>
+        <p>There is <strong>no location, nearby-devices, contacts, microphone, or background permission</strong>. The native bridges are used only when you tap them:</p>
+        <ul>
+          <li><strong>Paste</strong> reads the clipboard once, at that moment.</li>
+          <li><strong>Connect</strong> for a Wi-Fi code opens Android's own add-network screen; the app never sees or stores the saved network.</li>
+          <li><strong>Save contact</strong> hands a vCard to Android's contact importer; the app does not read your contacts.</li>
+          <li><strong>Share</strong> and <strong>Open link</strong> hand the item to Android's share sheet or browser.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="legal-grid" aria-labelledby="extension">
+      <h2 id="extension">The browser extension</h2>
+      <div class="legal-body">
+        <p>The extension does two things: it makes a code for the page you are on, and it finds the codes already on that page. Both happen locally.</p>
+        <p>It requests these permissions:</p>
+        <ul>
+          <li><strong>activeTab</strong> — read the current tab only when you open the popup.</li>
+          <li><strong>scripting</strong> — draw the highlight boxes and read the page's images and links in that tab.</li>
+          <li><strong>storage</strong> — remember your settings and the highlight duration.</li>
+          <li><strong>contextMenus</strong> — add the right-click entry.</li>
+          <li><strong>clipboardRead / clipboardWrite</strong> — only for the Copy and Paste buttons you press.</li>
+          <li><strong>Optional access to all sites</strong> — requested once, so highlights stay visible while you scroll and survive a popup close. You can decline it and the extension still works on the tab you open it on, and you can revoke it at any time from the browser's extension settings.</li>
+        </ul>
+        <p>Page text, links and images are read in your browser to find and decode codes. They are not sent to the developer or to any third party. If a code is an image hosted on another site, the extension fetches that one image only after you allow it, and only to decode it.</p>
+      </div>
+    </section>
+
+    <section class="legal-grid" aria-labelledby="web">
+      <h2 id="web">The website</h2>
+      <div class="legal-body">
+        <p>The site is a set of static files. There is no application server, no database and no account system. It loads no fonts, scripts or images from third parties.</p>
+        <p>The site is hosted by <strong>Surge</strong>. Like any web host, Surge may keep standard access logs such as an IP address, user agent and the file requested. The project does not add analytics, does not read those logs to identify anyone, and has no way to link them to a code you made or scanned. If you want to avoid even that, the app works offline from a saved copy, and the APK and extension run without the site.</p>
+        <p>The source code, releases and issue tracker are hosted by <strong>GitHub</strong>. Opening a GitHub link is a normal visit to GitHub under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub's privacy statement</a>.</p>
+      </div>
+    </section>
+
+    <section class="legal-grid" aria-labelledby="links">
+      <h2 id="links">Links you choose to open</h2>
+      <div class="legal-body">
+        <p>A scanned code can contain a link, an email address, a phone number, a message, a map pin, a Wi-Fi network or a contact. The app parses it and offers an action; it does not follow anything by itself. If you tap <strong>Open link</strong>, <strong>Open in app</strong>, <strong>Send message</strong> or <strong>Open in maps</strong>, your browser or phone opens that destination, and that destination's own privacy policy applies from then on.</p>
+        <p>For safety, <code>javascript:</code>, <code>data:</code>, <code>intent://</code>, <code>android-app:</code> and <code>file:</code> links are never turned into actions.</p>
+      </div>
+    </section>
+
+    <section class="legal-grid" aria-labelledby="children">
+      <h2 id="children">Children</h2>
+      <div class="legal-body">
+        <p>The app is suitable for general use and collects no personal information from anyone, including children. There is nothing to sign up for and no profile to create.</p>
+      </div>
+    </section>
+
+    <section class="legal-grid" aria-labelledby="choices">
+      <h2 id="choices">Your choices</h2>
+      <div class="legal-body">
+        <ul>
+          <li><strong>Delete everything</strong> — clear site data for this site, or clear the app's storage on Android. History and settings are gone; nothing remains on a server.</li>
+          <li><strong>Refuse the camera</strong> — the scanner still works with images you choose.</li>
+          <li><strong>Refuse all-sites access</strong> in the extension — the popup still reads and highlights the tab you opened it on.</li>
+          <li><strong>Work fully offline</strong> — install the PWA, use the APK, or load the extension; none of them needs the site at runtime.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="legal-grid" aria-labelledby="changes">
+      <h2 id="changes">Changes</h2>
+      <div class="legal-body">
+        <p>If a future version stores something new or asks for a new permission, this page will say so before that version ships, and the change will be visible in the release notes. The date at the top is the date of the last change.</p>
+      </div>
+    </section>
+
+    <section class="legal-grid" aria-labelledby="contact">
+      <h2 id="contact">Contact</h2>
+      <div class="legal-body">
+        <p>Questions about privacy, or a mistake on this page? Open an issue at <a href="https://github.com/rudra-th/qr-generator/issues" target="_blank" rel="noopener noreferrer">github.com/rudra-th/qr-generator/issues</a>. The source is public, so you can check any claim here against the code that does it.</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-foot" aria-labelledby="footTitle">
+  <div class="wrap">
+    <svg class="foot-mark" viewBox="0 0 700 700" aria-hidden="true" focusable="false">
+      <rect x="0" y="0" width="700" height="700" fill="#17150f"/>
+      <rect x="100" y="100" width="500" height="500" fill="#f6f3ec"/>
+      <rect x="200" y="200" width="300" height="300" fill="#ff5a1f"/>
+    </svg>
+
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <h2 id="footTitle">QR<span class="brand-slash">/</span>Offline</h2>
+        <p>A scanner and a generator that run on your device. Built by <a href="https://github.com/rudra-th" target="_blank" rel="noopener noreferrer">Rudra</a>.</p>
+      </div>
+      <nav class="foot-col" aria-label="The app">
+        <p class="foot-head">The app</p>
+        <a href="app.html">Open in a tab</a>
+        <a href="downloads/qr-offline-1.1.apk" download>Download the APK</a>
+        <a href="https://github.com/rudra-th/qr-generator" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </nav>
+      <nav class="foot-col" aria-label="The extension">
+        <p class="foot-head">The extension</p>
+        <a href="https://github.com/rudra-th/qr-generator/tree/main/extension" target="_blank" rel="noopener noreferrer">Chrome extension</a>
+        <a href="https://github.com/rudra-th/qr-generator/blob/main/extension/README.md" target="_blank" rel="noopener noreferrer">How to install it</a>
+      </nav>
+      <div class="foot-col">
+        <p class="foot-head">Small print</p>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/rudra-th/qr-generator/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT licence</a>
+        <span>No analytics, no cookies, no third-party scripts.</span>
+      </div>
+    </div>
+
+    <div class="foot-end">
+      <p>© 2026 Rudra. QR / Offline is free and open source.</p>
+      <a class="btn btn-quiet foot-top" href="#main">Back to the top</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
