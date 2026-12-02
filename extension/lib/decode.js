@@ -131,6 +131,119 @@
     }
   }
 
+  /* ---------- geometry ---------- */
+  /* Every decoder can say where it saw a code; these helpers turn the three
+     different shapes into one {x, y, w, h} in canvas pixels. */
+  function boxFromPoints(points) {
+    if (!points || !points.length) return null;
+
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+    for (var i = 0; i < points.length; i++) {
+      var p = points[i];
+      if (!p) continue;
+      var x = typeof p.getX === 'function' ? p.getX() : p.x;
+      var y = typeof p.getY === 'function' ? p.getY() : p.y;
+      if (typeof x !== 'number' || typeof y !== 'number') continue;
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+
+    if (!isFinite(minX) || !isFinite(minY)) return null;
+    return {
+      x: minX,
+      y: minY,
+      w: Math.max(1, maxX - minX),
+      h: Math.max(1, maxY - minY)
+    };
+  }
+
+  function nativeAll(canvas) {
+    if (!detector) return Promise.resolve([]);
+
+    return detector.detect(canvas).then(function (codes) {
+      return (codes || []).filter(function (code) {
+        return code && code.rawValue;
+      }).map(function (code) {
+        var b = code.boundingBox;
+        return {
+          text: code.rawValue,
+          format: String(code.format || 'qr_code'),
+          box: b ? { x: b.x, y: b.y, w: b.width, h: b.height } : null
+        };
+      });
+    }).catch(function () { detector = null; return []; });
+  }
+
+  function jsqrAll(canvas, ctx) {
+    if (!global.jsQR) return [];
+
+    var img;
+    try { img = ctx.getImageData(0, 0, canvas.width, canvas.height); }
+    catch (e) { return []; }
+
+    var res = global.jsQR(img.data, canvas.width, canvas.height, {
+      inversionAttempts: 'attemptBoth'
+    });
+    if (!res || !res.data) return [];
+
+    var loc = res.location;
+    var points = loc ? [loc.topLeftCorner, loc.topRightCorner,
+      loc.bottomRightCorner, loc.bottomLeftCorner] : [];
+
+    return [{ text: res.data, format: 'qr_code', box: boxFromPoints(points) }];
+  }
+
+  function zxingAll(canvas, mode, tryHarder) {
+    if (!zxingReady || !global.ZXing) return [];
+    var Z = global.ZXing;
+
+    try {
+      var source = new Z.HTMLCanvasElementLuminanceSource(canvas);
+      var formats;
+
+      if (mode === 'oned') {
+        formats = [
+          Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8,
+          Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.CODE_39,
+          Z.BarcodeFormat.CODE_93, Z.BarcodeFormat.UPC_A,
+          Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.ITF,
+          Z.BarcodeFormat.CODABAR
+        ];
+      } else {
+        formats = [
+          Z.BarcodeFormat.QR_CODE, Z.BarcodeFormat.DATA_MATRIX,
+          Z.BarcodeFormat.AZTEC, Z.BarcodeFormat.PDF_417
+        ];
+      }
+
+      var binarizer = mode === 'oned'
+        ? new Z.GlobalHistogramBinarizer(source)
+        : new Z.HybridBinarizer(source);
+
+      var reader = new Z.MultiFormatReader();
+      var hints = new Map();
+      if (tryHarder) hints.set(Z.DecodeHintType.TRY_HARDER, true);
+      hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, formats);
+
+      var result = reader.decode(new Z.BinaryBitmap(binarizer), hints);
+      if (!result) return [];
+
+      var points = [];
+      try { points = result.getResultPoints() || []; } catch (e) { points = []; }
+
+      return [{
+        text: result.getText(),
+        format: FORMAT_NAMES[result.getBarcodeFormat()] || 'qr_code',
+        box: boxFromPoints(points)
+      }];
+    } catch (e) {
+      return [];
+    }
+  }
+
   /* ---------- one canvas, three passes ---------- */
   function decodeCanvas(canvas, opts) {
     opts = opts || {};
@@ -178,6 +291,34 @@
     });
   }
 
+  /* The same ladder, but every hit carries the box it was found in. */
+  function decodeCanvasAll(canvas, opts) {
+    opts = opts || {};
+    if (!canvas || !canvas.width || !canvas.height) return Promise.resolve([]);
+
+    var ctx;
+    try {
+      ctx = canvas.getContext('2d', { willReadFrequently: true });
+    } catch (e) {
+      return Promise.resolve([]);
+    }
+
+    return nativeAll(canvas).then(function (hits) {
+      if (hits.length) return hits;
+
+      var cheapHits = jsqrAll(canvas, ctx);
+      if (cheapHits.length) return cheapHits;
+      if (opts.cheap) return [];
+
+      return loadZXing().then(function () {
+        var out = zxingAll(canvas, 'qr', true);
+        if (!out.length && opts.oned !== false) out = zxingAll(canvas, 'oned', true);
+        if (!out.length) out = zxingAll(canvas, 'qr', false);
+        return out;
+      }).catch(function () { return []; });
+    });
+  }
+
   /* Small screenshots and logo-sized images often need doubling before any
      decoder will see the modules. */
   function withUpscale(canvas, opts) {
@@ -193,6 +334,41 @@
       ux.imageSmoothingQuality = 'high';
       ux.drawImage(canvas, 0, 0, up.width, up.height);
       return decodeCanvas(up, opts);
+    });
+  }
+
+  /* Upscaled hits live in the doubled canvas; divide them back so callers
+     always get coordinates in the canvas they handed over. */
+  function withUpscaleAll(canvas, opts) {
+    opts = opts || {};
+
+    return decodeCanvasAll(canvas, opts).then(function (hits) {
+      if (hits.length || opts.cheap) return hits;
+      if (Math.max(canvas.width, canvas.height) >= UPSCALE_BELOW) return [];
+
+      var up = document.createElement('canvas');
+      up.width = canvas.width * 2;
+      up.height = canvas.height * 2;
+      var ux = up.getContext('2d', { willReadFrequently: true });
+      ux.imageSmoothingEnabled = true;
+      ux.imageSmoothingQuality = 'high';
+      ux.drawImage(canvas, 0, 0, up.width, up.height);
+
+      return decodeCanvasAll(up, opts).then(function (upHits) {
+        return upHits.map(function (hit) {
+          if (!hit.box) return hit;
+          return {
+            text: hit.text,
+            format: hit.format,
+            box: {
+              x: hit.box.x / 2,
+              y: hit.box.y / 2,
+              w: hit.box.w / 2,
+              h: hit.box.h / 2
+            }
+          };
+        });
+      });
     });
   }
 
@@ -342,6 +518,116 @@
     });
   }
 
+  /* ---------- several codes, each with its own box ---------- */
+  function centreOf(box) {
+    return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  }
+
+  /* Tiles overlap, so one code is found several times. Same text at
+     approximately the same centre is the same code; the same text at two
+     different corners is two codes and both must survive. */
+  function sameSpot(a, b) {
+    if (!a.box || !b.box) return !a.box && !b.box;
+    var ca = centreOf(a.box);
+    var cb = centreOf(b.box);
+    var dx = ca.x - cb.x;
+    var dy = ca.y - cb.y;
+    var reach = Math.max(14, Math.min(a.box.w, a.box.h, b.box.w, b.box.h) * 0.45);
+    return Math.sqrt(dx * dx + dy * dy) < reach;
+  }
+
+  function sweepAll(canvas, opts) {
+    opts = opts || {};
+
+    var found = [];
+
+    function add(hit, dx, dy) {
+      if (!hit || !hit.text) return;
+
+      var moved = {
+        text: hit.text,
+        format: hit.format || 'qr_code',
+        box: hit.box ? {
+          x: hit.box.x + (dx || 0),
+          y: hit.box.y + (dy || 0),
+          w: hit.box.w,
+          h: hit.box.h
+        } : null
+      };
+
+      for (var i = 0; i < found.length; i++) {
+        if (found[i].text === moved.text && sameSpot(found[i], moved)) return;
+      }
+
+      found.push(moved);
+    }
+
+    return withUpscaleAll(canvas, opts).then(function (hits) {
+      hits.forEach(function (hit) { add(hit, 0, 0); });
+
+      if (!opts.multi) return found;
+
+      var w = canvas.width;
+      var h = canvas.height;
+      var short = Math.min(w, h);
+      if (short < 160) return found;
+
+      var chain = Promise.resolve();
+      var tiles = 0;
+      var deadline = opts.deadline || (Date.now() + 6000);
+
+      SWEEP_SCALES.forEach(function (scale) {
+        var side = Math.round(Math.min(SWEEP_MAX_SIDE, Math.max(SWEEP_MIN_SIDE, short * scale)));
+        var step = Math.max(90, Math.round(side / 2));
+
+        for (var y = 0; y < h; y += step) {
+          for (var x = 0; x < w; x += step) {
+            (function (x0, y0) {
+              chain = chain.then(function () {
+                if (found.length >= SWEEP_MAX_HITS) return null;
+                if (tiles >= SWEEP_MAX_TILES || Date.now() > deadline) return null;
+
+                var tw = Math.min(side, w - x0);
+                var th = Math.min(side, h - y0);
+                if (tw < 100 || th < 100) return null;
+
+                tiles++;
+
+                var tile = document.createElement('canvas');
+                tile.width = tw;
+                tile.height = th;
+                tile.getContext('2d', { willReadFrequently: true })
+                  .drawImage(canvas, x0, y0, tw, th, 0, 0, tw, th);
+
+                return decodeCanvasAll(tile, { cheap: true, oned: opts.oned }).then(function (tileHits) {
+                  tileHits.forEach(function (hit) { add(hit, x0, y0); });
+                });
+              });
+            })(x, y);
+          }
+        }
+      });
+
+      return chain.then(function () { return found; });
+    });
+  }
+
+  function decodeImageAllSized(source, opts) {
+    opts = opts || {};
+
+    return toImage(source).then(function (img) {
+      var canvas = rasterise(img, opts.maxEdge);
+
+      if (typeof img.close === 'function') {
+        try { img.close(); } catch (e) {}
+      }
+
+      return sweepAll(canvas, opts).then(function (hits) {
+        return { hits: hits, width: canvas.width, height: canvas.height };
+      });
+    });
+  }
+
   function decodeImageAll(source, opts) {
     opts = opts || {};
 
@@ -358,9 +644,12 @@
 
   global.Decode = {
     canvas: withUpscale,
+    canvasAll: sweepAll,
     image: decodeImage,
     imageAll: decodeImageAll,
+    imageAllSized: decodeImageAllSized,
     sweep: sweep,
+    sweepAll: sweepAll,
     rasterise: rasterise,
     /* Exposed so the page scanner can ask for the heavy pass separately. */
     warm: function () { return loadZXing().then(function () { return true; }).catch(function () { return false; }); }

@@ -1,7 +1,7 @@
 /* ==========================================================================
    QR / Offline — service worker.
 
-   The toolbar button opens the popup on its own. This file only adds the
+   The toolbar button opens the popup on its own. This file adds the
    right-click entries, each of which opens the same popup in a small window
    with the payload already chosen:
 
@@ -9,6 +9,10 @@
      a selection  -> a code for the selected text
      the page     -> a code for the page address
      an image     -> read the code inside that image
+
+   It also owns the handshake that keeps highlights from outliving the popup:
+   the popup holds a port open, tells us which tab it scanned, and when the
+   port drops the highlight layer on that tab is cleared.
 
    Nothing runs until a menu item is used, and nothing is stored.
    ========================================================================== */
@@ -87,4 +91,36 @@ chrome.contextMenus.onClicked.addListener(function (info, tab) {
       openViewer(viewerUrl('img', info.srcUrl));
       break;
   }
+});
+
+/* The popup keeps a port open while it is on screen. It tells us which tab it
+   scanned, and when the port drops — the popup closed — the highlight layer
+   on that tab is cleared with it. This is the reliable half of "a highlight
+   stays until you click it or close the popup": a message from a closing popup
+   can be lost, a port disconnect cannot. */
+var popupPorts = new Map();
+
+chrome.runtime.onConnect.addListener(function (port) {
+  if (port.name !== 'qr-popup') return;
+
+  var tabId = 0;
+  popupPorts.set(port, tabId);
+
+  port.onMessage.addListener(function (message) {
+    if (message && message.type === 'qr-scan-tab' && message.tabId) {
+      tabId = message.tabId;
+      popupPorts.set(port, tabId);
+    }
+  });
+
+  port.onDisconnect.addListener(function () {
+    var id = popupPorts.get(port);
+    popupPorts.delete(port);
+    if (!id) return;
+
+    try {
+      var sent = chrome.tabs.sendMessage(id, { type: 'qr:clear' });
+      if (sent && typeof sent.catch === 'function') sent.catch(function () {});
+    } catch (e) { /* the tab is gone; nothing to clear */ }
+  });
 });

@@ -118,52 +118,235 @@
   }
 
   /* ---------- scene 2: a code to make ---------- */
+  /* The fields mirror js/app.js: the payload is built by QR.build, the same
+     function the app and its tests use, so the two can never drift. */
   var TYPES = {
-    text: { hint: 'A link or any line of text.', sample: DEFAULT_TEXT },
-    wifi: { hint: 'Network, password and encryption.', sample: 'WIFI:T:WPA;S:Studio;P:correct-horse;H:false;;' },
-    contact: { hint: 'A contact card a phone can save.', sample: 'BEGIN:VCARD\nVERSION:3.0\nFN:QR / Offline\nURL:https://qrcodeit.surge.sh/\nEND:VCARD' },
-    email: { hint: 'An address with a subject ready to send.', sample: 'mailto:?subject=QR%20codes%20offline' },
-    phone: { hint: 'A number that opens the dialler.', sample: 'tel:+15550100' },
-    sms: { hint: 'A message ready to send.', sample: 'SMSTO:+15550100:Scanning offline' },
-    geo: { hint: 'A point on a map.', sample: 'geo:0,0?q=51.5072,-0.1276' }
+    text: {
+      hint: 'A link or any line of text.',
+      need: 'Type something and the code draws.',
+      sample: { text: DEFAULT_TEXT },
+      fields: [
+        { name: 'text', label: 'Text or link', type: 'textarea', rows: 3, placeholder: 'https://example.com or any text' }
+      ]
+    },
+    wifi: {
+      hint: 'Network name and password — a phone joins from this code.',
+      need: 'A network name is needed.',
+      sample: { ssid: 'Studio', pass: 'correct-horse', sec: 'WPA', hidden: false },
+      fields: [
+        { name: 'ssid', label: 'Network name', placeholder: 'Studio', autocomplete: 'off' },
+        { name: 'pass', label: 'Password', type: 'password', placeholder: 'Leave empty if the network is open' },
+        { name: 'sec', label: 'Security', type: 'select', half: true, options: [
+          ['WPA', 'WPA / WPA2 / WPA3'], ['WEP', 'WEP'], ['nopass', 'Open — no password']
+        ] },
+        { name: 'hidden', label: 'Hidden network', type: 'check', half: true }
+      ]
+    },
+    contact: {
+      hint: 'A contact card a phone can save in one tap.',
+      need: 'A name is needed.',
+      sample: { name: 'Alex Rivera', phone: '+1 555 0100', email: 'alex@example.com', org: 'Analytical Engines' },
+      fields: [
+        { name: 'name', label: 'Full name', placeholder: 'Alex Rivera', autocomplete: 'name' },
+        { name: 'phone', label: 'Phone', type: 'tel', half: true, placeholder: '+1 555 0100', autocomplete: 'tel' },
+        { name: 'email', label: 'Email', type: 'email', half: true, placeholder: 'alex@example.com', autocomplete: 'email' },
+        { name: 'org', label: 'Organisation', placeholder: 'Optional' }
+      ]
+    },
+    email: {
+      hint: 'An address with the subject already written.',
+      need: 'An address is needed.',
+      sample: { to: 'hello@example.com', sub: 'Scanned offline', body: '' },
+      fields: [
+        { name: 'to', label: 'To', type: 'email', placeholder: 'hello@example.com', autocomplete: 'email' },
+        { name: 'sub', label: 'Subject', placeholder: 'Optional' },
+        { name: 'body', label: 'Message', type: 'textarea', rows: 2, placeholder: 'Optional' }
+      ]
+    },
+    phone: {
+      hint: 'A number that opens the dialler.',
+      need: 'A number is needed.',
+      sample: { tel: '+1 555 0182' },
+      fields: [
+        { name: 'tel', label: 'Phone number', type: 'tel', placeholder: '+1 555 0182', autocomplete: 'tel' }
+      ]
+    },
+    sms: {
+      hint: 'A message, already written.',
+      need: 'A number is needed.',
+      sample: { tel: '+1 555 0182', msg: 'Scanning offline' },
+      fields: [
+        { name: 'tel', label: 'Phone number', type: 'tel', placeholder: '+1 555 0182', autocomplete: 'tel' },
+        { name: 'msg', label: 'Message', type: 'textarea', rows: 2, placeholder: 'Optional' }
+      ]
+    },
+    geo: {
+      hint: 'A point on a map.',
+      need: 'A latitude and longitude are needed.',
+      sample: { lat: '51.5072', lng: '-0.1276', label: 'Trafalgar Square' },
+      fields: [
+        { name: 'lat', label: 'Latitude', half: true, placeholder: '51.5074', inputmode: 'decimal' },
+        { name: 'lng', label: 'Longitude', half: true, placeholder: '-0.1278', inputmode: 'decimal' },
+        { name: 'label', label: 'Place name', placeholder: 'Optional' }
+      ]
+    }
   };
 
   function setUpMake() {
     var canvas = $('makeQr');
-    var input = $('makeText');
+    var host = $('makeFields');
     var hint = $('makeHint');
     var chips = [].slice.call(document.querySelectorAll('.make-chip'));
-    if (!canvas || !input) return;
+    if (!canvas || !host) return;
 
+    var type = 'text';
+    var drafts = {};
+    var payload = '';
+    var hintState = 'idle';
+
+    host.setAttribute('role', 'group');
+    host.setAttribute('aria-label', 'What the code should hold');
     hint.setAttribute('role', 'status');
     hint.setAttribute('aria-live', 'polite');
 
-    function draw() {
-      if (!hasQR) return;
-      var text = String(input.value || '').trim();
-      if (!text) {
-        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-        hint.textContent = 'Type something and the code draws.';
+    function spec() { return TYPES[type] || TYPES.text; }
+
+    function addField(field) {
+      var wrap = document.createElement('div');
+      wrap.className = 'make-field' + (field.half ? ' is-half' : '');
+
+      if (field.type === 'check') {
+        var line = document.createElement('label');
+        line.className = 'make-check';
+
+        var box = document.createElement('input');
+        box.type = 'checkbox';
+        box.id = 'mk_' + field.name;
+        box.name = field.name;
+
+        var text = document.createElement('span');
+        text.textContent = field.label;
+
+        line.appendChild(box);
+        line.appendChild(text);
+        wrap.appendChild(line);
+        host.appendChild(wrap);
         return;
       }
-      var result = window.QR.draw(canvas, {
-        text: text, ecc: 'M', size: 512, fg: '#17150f', bg: '#ffffff'
+
+      var label = document.createElement('label');
+      label.className = 'make-label';
+      label.setAttribute('for', 'mk_' + field.name);
+      label.textContent = field.label;
+
+      var input;
+
+      if (field.type === 'select') {
+        input = document.createElement('select');
+        field.options.forEach(function (pair) {
+          var option = document.createElement('option');
+          option.value = pair[0];
+          option.textContent = pair[1];
+          input.appendChild(option);
+        });
+      } else if (field.type === 'textarea') {
+        input = document.createElement('textarea');
+        input.rows = field.rows || 3;
+      } else {
+        input = document.createElement('input');
+        input.type = field.type || 'text';
+        if (field.inputmode) input.setAttribute('inputmode', field.inputmode);
+      }
+
+      input.id = 'mk_' + field.name;
+      input.name = field.name;
+      input.placeholder = field.placeholder || '';
+      input.autocomplete = field.autocomplete || 'off';
+      input.spellcheck = false;
+      if (!field.type || field.type === 'text') input.setAttribute('autocapitalize', 'none');
+
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+      host.appendChild(wrap);
+    }
+
+    function renderFields() {
+      host.innerHTML = '';
+      spec().fields.forEach(addField);
+      hintState = 'idle';
+    }
+
+    function readFields() {
+      var out = {};
+      Array.prototype.forEach.call(host.querySelectorAll('[name]'), function (node) {
+        out[node.name] = node.type === 'checkbox' ? node.checked : node.value;
       });
-      if (!result.ok) hint.textContent = 'That is too much for one code. Shorten it.';
+      return out;
+    }
+
+    function writeFields(values) {
+      Object.keys(values || {}).forEach(function (name) {
+        var node = host.querySelector('[name="' + name + '"]');
+        if (!node) return;
+        if (node.type === 'checkbox') node.checked = !!values[name];
+        else node.value = values[name] == null ? '' : String(values[name]);
+      });
+    }
+
+    function say(message) {
+      hint.textContent = message;
+    }
+
+    function draw() {
+      if (!hasQR) return;
+
+      var values = readFields();
+      var built = String(window.QR.build(type, values) || '').trim();
+
+      if (!built) {
+        payload = '';
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+        say(spec().need);
+        hintState = 'error';
+        return;
+      }
+
+      var result = window.QR.draw(canvas, {
+        text: built, ecc: 'M', size: 512, fg: '#17150f', bg: '#ffffff'
+      });
+
+      if (!result.ok) {
+        payload = '';
+        say('That is too much for one code. Shorten it.');
+        hintState = 'error';
+        return;
+      }
+
+      payload = built;
+      if (hintState === 'error') {
+        say(spec().hint);
+        hintState = 'idle';
+      }
     }
 
     var redraw = debounce(draw, 80);
 
-    input.addEventListener('input', redraw);
+    host.addEventListener('input', redraw);
+    host.addEventListener('change', redraw);
 
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () {
-        var type = chip.getAttribute('data-type');
-        var spec = TYPES[type];
-        if (!spec) return;
+        var next = chip.getAttribute('data-type');
+        if (!TYPES[next]) return;
+
+        drafts[type] = readFields();
+        type = next;
+
         chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
-        input.value = spec.sample;
-        hint.textContent = spec.hint;
+
+        renderFields();
+        writeFields(drafts[type] || TYPES[type].sample);
+        say(TYPES[type].hint);
         draw();
       });
     });
@@ -183,17 +366,21 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     }
 
+    function saved(message) {
+      say(message);
+      hintState = 'saved';
+    }
+
     var png = $('makePng');
     if (png) {
       png.addEventListener('click', function () {
-        var text = String(input.value || '').trim();
-        if (!text || !hasQR) return;
+        if (!payload || !hasQR) return;
         var out = document.createElement('canvas');
-        window.QR.draw(out, { text: text, ecc: 'M', size: 1024, fg: '#17150f', bg: '#ffffff' });
+        window.QR.draw(out, { text: payload, ecc: 'M', size: 1024, fg: '#17150f', bg: '#ffffff' });
         if (!out.toBlob) return;
         out.toBlob(function (blob) {
           if (blob) save(blob, name('png'));
-          hint.textContent = 'Saved a PNG at 1024 px.';
+          saved('Saved a PNG at 1024 px.');
         }, 'image/png');
       });
     }
@@ -201,21 +388,19 @@
     var svg = $('makeSvg');
     if (svg) {
       svg.addEventListener('click', function () {
-        var text = String(input.value || '').trim();
-        if (!text || !hasQR) return;
-        var source = window.QR.toSvg({ text: text, ecc: 'M', size: 1024, fg: '#17150f', bg: '#ffffff' });
+        if (!payload || !hasQR) return;
+        var source = window.QR.toSvg({ text: payload, ecc: 'M', size: 1024, fg: '#17150f', bg: '#ffffff' });
         if (!source) return;
         save(new Blob([source], { type: 'image/svg+xml' }), name('svg'));
-        hint.textContent = 'Saved an SVG that stays sharp at any size.';
+        saved('Saved an SVG that stays sharp at any size.');
       });
     }
 
     var copy = $('makeCopy');
     if (copy) {
       copy.addEventListener('click', function () {
-        var text = String(input.value || '').trim();
-        if (!text) return;
-        var done = function () { hint.textContent = 'Copied the image to the clipboard.'; };
+        if (!payload) return;
+        var done = function () { saved('Copied the image to the clipboard.'); };
         if (canvas.toBlob && navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
           canvas.toBlob(function (blob) {
             if (!blob) { done(); return; }
@@ -227,6 +412,9 @@
       });
     }
 
+    renderFields();
+    writeFields(TYPES.text.sample);
+    say(TYPES.text.hint);
     draw();
   }
 

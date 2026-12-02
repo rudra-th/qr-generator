@@ -73,6 +73,23 @@
         text: String(text),
         title: String(title || 'QR code')
       });
+    },
+    viewFile: function (base64, name, mime) {
+      return plugin.viewFile({ base64: base64, name: name, mime: mime });
+    },
+    readClipboard: function () {
+      return plugin.readClipboard();
+    },
+    joinWifi: function (ssid, pass, sec, hidden) {
+      return plugin.joinWifi({
+        ssid: String(ssid),
+        pass: String(pass || ''),
+        sec: String(sec || 'WPA'),
+        hidden: !!hidden
+      });
+    },
+    openWifiSettings: function () {
+      return plugin.openWifiSettings();
     }
   };
 

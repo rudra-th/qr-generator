@@ -8,7 +8,7 @@ Everything runs in the tab. No account, no upload, no API, no analytics. Turn th
 [![Tests](https://img.shields.io/badge/tests-20%20passing-17150f?style=flat-square)](tests/qr.test.js)
 [![License](https://img.shields.io/github/license/rudra-th/qr-generator?style=flat-square&color=ff5a1f)](LICENSE)
 
-**[Open the app](https://qrcodeit.surge.sh/app.html)** · **[Get the APK](https://qrcodeit.surge.sh/downloads/qr-offline-1.0.apk)** · **[Chrome extension](extension/)** · **[Releases](https://github.com/rudra-th/qr-generator/releases)**
+**[Open the app](https://qrcodeit.surge.sh/app.html)** · **[Get the APK](https://qrcodeit.surge.sh/downloads/qr-offline-1.1.apk)** · **[Chrome extension](extension/)** · **[Releases](https://github.com/rudra-th/qr-generator/releases)**
 
 ![The landing page](docs/screenshots/landing.png)
 
@@ -32,9 +32,9 @@ Point the camera at a code, or feed it a screenshot. The frame is decoded by Jav
 
 - QR codes, plus EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF and Codabar
 - Native `BarcodeDetector` where it exists, then jsQR, then ZXing. ZXing is bundled and ready **before** the first frame, so a cold scan never waits on a download
-- Upload from the camera roll, paste from the clipboard, or drag an image in
+- Upload from the camera roll, paste from the clipboard, or drag an image in. In the APK, Paste reads the system clipboard natively, because a WebView has no prompt to grant the web Clipboard API
 - A stiff frame gets a second, slower pass instead of a "no code found"
-- The result is parsed, not just printed: a Wi-Fi code offers **Copy password**, a contact offers **Save contact**, a link offers **Open link**, and a custom scheme offers **Open in app**
+- The result is parsed, not just printed. A Wi-Fi code can **Connect** through Android's own add-network screen (the network is saved, not just used once) with **Copy password** and **Open Wi-Fi settings** as the fallback. A contact opens Android's contact import directly. A link offers **Open link**, and a custom scheme offers **Open in app**
 
 ### Create
 
@@ -83,13 +83,13 @@ Type once and the code draws as you go. No generate button, no spinner.
 
 Nothing to install. On iPhone and Android, "Add to Home Screen" gives you an offline copy.
 
-The landing page is at <https://qrcodeit.surge.sh>. Its hero draws a real, scannable code as you type, including with JavaScript off.
+The landing page is at <https://qrcodeit.surge.sh>. Its hero draws a real, scannable code as you type, including with JavaScript off, and the **Make a code** card asks for a network name and password, or a name and phone number, rather than raw payload text.
 
 ### The Android app
 
-[**qr-offline-1.0.apk**](https://qrcodeit.surge.sh/downloads/qr-offline-1.0.apk) · about 3.5 MB · `minSdk 23`
+[**qr-offline-1.1.apk**](https://qrcodeit.surge.sh/downloads/qr-offline-1.1.apk) · about 3.5 MB · `minSdk 24`
 
-Signed, self-contained, and identical to the web app apart from the native bridges for saving, sharing and opening links. No network permission is needed to scan or generate.
+Signed, self-contained, and identical to the web app apart from the native bridges for saving, sharing, opening links, pasting from the clipboard, adding a Wi-Fi network and importing a contact. No network permission is needed to scan or generate, and adding a Wi-Fi network uses Android's own screen, so the app asks for no location or nearby-devices permission.
 
 ### The Chrome extension
 
@@ -98,7 +98,11 @@ Signed, self-contained, and identical to the web app apart from the native bridg
 3. **Load unpacked** and choose the `extension` folder
 4. Pin it, or press `Ctrl+Shift+Q` (`⌘⇧Q` on macOS)
 
-The popup draws a code for the current tab, generates all seven types, and walks the page for codes already on it. Everything ships inside the extension; nothing is fetched at runtime. See [`extension/README.md`](extension/README.md).
+Prefer a file? [**qr-offline-extension-1.1.zip**](https://qrcodeit.surge.sh/downloads/qr-offline-extension-1.1.zip) — unzip it anywhere, then load that folder.
+
+The popup is two tabs. **Create** opens on *This page* with a code for the tab you are on, and its other chips ask for real fields — a network name and password for Wi-Fi, a name and number for a contact — rather than raw payload text. **Scan** finds every code already on the page, puts a clickable box on each one, and lists what it read. Everything ships inside the extension; nothing is fetched at runtime. See [`extension/README.md`](extension/README.md).
+
+![The extension's Create tab](docs/screenshots/extension.png)
 
 ---
 
@@ -142,7 +146,7 @@ zxing.min.js            vendored ZXing UMD (Apache-2.0), loaded with the page
 tests/qr.test.js        20 Node tests for payloads, parsing and colour maths
 extension/              the Chrome extension (own README)
 app/                    Capacitor shell used to build the signed APK
-downloads/              the signed APK served by the site
+downloads/              the signed APK and the extension zip
 docs/                   design notes and screenshots
 ```
 
@@ -199,6 +203,8 @@ surge . qrcodeit.surge.sh
 Every shipped version is tagged and published with a changelog and the signed APK:
 
 **[github.com/rudra-th/qr-generator/releases](https://github.com/rudra-th/qr-generator/releases)**
+
+`1.1.0` rebuilds the extension around two tabs (Create and Scan) with real fields, persistent clickable highlights and a one-time all-sites grant, and makes the app act on what it reads: Android's own add-network screen for a Wi-Fi code, the contact importer for a vCard, and a real system clipboard read for **Paste**. The landing page asks for the same fields instead of payload text.
 
 `1.0.0` is the first public release: the offline web app, the landing page, the signed Android build and the Chrome extension.
 

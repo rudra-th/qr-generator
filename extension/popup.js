@@ -1,13 +1,17 @@
 /* ==========================================================================
    QR / Offline — extension popup.
 
-   Three jobs, one panel each:
-     Page    a code for the tab you are looking at, drawn the moment it opens
-     Create  any payload the site can build, with an optional logo
+   Two jobs, one tab each:
+
+     Create  any payload the site can build, with "This page" first and
+             selected when the popup opens on a normal page
      Scan    every code already on the page, plus any image you hand it
 
-   Everything is local. No fetch except (a) an image the page itself could not
-   read, after you allow that one site, and (b) nothing else at all.
+   The gear in the header holds only app-wide choices. Code settings live in
+   Create and scan settings live in Scan, next to the thing they change.
+
+   Everything is local. The only fetch is a cross-origin image the page itself
+   could not read, after the user grants all-sites access once.
    ========================================================================== */
 (function () {
   'use strict';
@@ -15,38 +19,36 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var el = {
-    tabPage: $('tab-page'),
     tabCreate: $('tab-create'),
     tabScan: $('tab-scan'),
-    tabSettings: $('tab-settings'),
-    panelPage: $('panel-page'),
     panelCreate: $('panel-create'),
     panelScan: $('panel-scan'),
     panelSettings: $('panel-settings'),
+    settingsBtn: $('settingsBtn'),
+    settingsBack: $('settingsBack'),
 
-    pageCanvas: $('pageCanvas'),
-    pageNote: $('pageNote'),
+    createCanvas: $('createCanvas'),
+    createNote: $('createNote'),
+    pageIdentity: $('pageIdentity'),
     pageTitle: $('pageTitle'),
     pageUrl: $('pageUrl'),
+    typeChips: $('typeChips'),
+    formArea: $('formArea'),
     pageActions: $('pageActions'),
     pagePng: $('pagePng'),
     pageSvg: $('pageSvg'),
     pageCopy: $('pageCopy'),
     pageEdit: $('pageEdit'),
     pageScanLink: $('pageScanLink'),
-
-    createCanvas: $('createCanvas'),
-    createNote: $('createNote'),
-    typeChips: $('typeChips'),
-    formArea: $('formArea'),
-    sizeSelect: $('sizeSelect'),
-    logoBtn: $('logoBtn'),
-    logoClear: $('logoClear'),
-    logoInput: $('logoInput'),
+    createActions: $('createActions'),
     createPng: $('createPng'),
     createSvg: $('createSvg'),
     createCopy: $('createCopy'),
     createStatus: $('createStatus'),
+    codeAdv: $('codeAdv'),
+    logoBtn: $('logoBtn'),
+    logoClear: $('logoClear'),
+    logoInput: $('logoInput'),
 
     scanPage: $('scanPage'),
     scanImage: $('scanImage'),
@@ -57,6 +59,10 @@
     permissionBtn: $('permissionBtn'),
     scanResults: $('scanResults'),
     imageFile: $('imageFile'),
+    scanAdv: $('scanAdv'),
+    clearHighlights: $('clearHighlights'),
+    accessState: $('accessState'),
+    accessBtn: $('accessBtn'),
 
     setTheme: $('setTheme'),
     setEcc: $('setEcc'),
@@ -69,13 +75,17 @@
     setAutoScan: $('setAutoScan'),
     setScreenshot: $('setScreenshot'),
     setDeepScan: $('setDeepScan'),
+    setOned: $('setOned'),
     setHighlight: $('setHighlight'),
     setReset: $('setReset'),
 
     toast: $('toast')
   };
 
-  var VIEWS = ['page', 'create', 'scan', 'settings'];
+  var VIEWS = ['create', 'scan'];
+
+  /* One broad grant instead of a new prompt on every host. */
+  var ALL_ORIGINS = ['*://*/*'];
 
   var SETTINGS_KEY = 'qrSettings';
 
@@ -89,7 +99,8 @@
     autoScan: false,     /* scan the page when the popup opens */
     screenshot: true,    /* read the visible tab during a page scan */
     deepScan: true,      /* sweep for several codes at once */
-    highlight: 12        /* seconds to leave the on-page highlight up */
+    oned: true,          /* let ZXing read 1D barcodes too */
+    highlight: -1        /* -1 sticky, 0 off, otherwise seconds */
   };
 
   var settings = {};
@@ -97,10 +108,11 @@
   Object.keys(DEFAULTS).forEach(function (key) { settings[key] = DEFAULTS[key]; });
 
   var state = {
-    view: 'page',
+    view: 'create',
+    settingsOpen: false,
     page: { text: '', title: '', url: '', tabId: 0, windowId: 0 },
-    create: { type: 'text', logo: null, logoUrl: '', text: '' },
-    scan: { hits: [], seen: {}, blocked: [], gen: 0 }
+    create: { type: 'page', logo: null, logoUrl: '', text: '' },
+    scan: { hits: [], seen: {}, blocked: [], gen: 0, highlighted: 0 }
   };
 
   /* ---------- tiny helpers ---------- */
@@ -139,6 +151,12 @@
 
   function sleep(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  /* Only schemes that a browser will actually open from a link. Anything else
+     stays plain text so a hostile code cannot dress up as a button. */
+  function safeHref(href) {
+    return /^(https?:\/\/|mailto:|tel:|sms:|geo:)/i.test(String(href || '')) ? href : '';
   }
 
   /* ---------- settings ---------- */
@@ -213,9 +231,7 @@
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  /* Redraw whatever is visible after a settings change. */
   function refreshCodes() {
-    if (state.page.text) renderPage(state.page.text, state.page.title, state.page.url);
     renderCreate();
   }
 
@@ -291,16 +307,14 @@
     return b;
   }
 
-  /* Only schemes that a browser will actually open from a link. Anything else
-     stays plain text so a hostile code cannot dress up as a button. */
-  function safeHref(href) {
-    return /^(https?:\/\/|mailto:|tel:|sms:|geo:)/i.test(String(href || '')) ? href : '';
-  }
-
-  /* ---------- tabs ---------- */
+  /* ---------- navigation ---------- */
   function go(view) {
-    if (VIEWS.indexOf(view) === -1) view = 'page';
+    if (VIEWS.indexOf(view) === -1) view = 'create';
     state.view = view;
+    state.settingsOpen = false;
+
+    el.panelSettings.hidden = true;
+    el.settingsBtn.setAttribute('aria-expanded', 'false');
 
     VIEWS.forEach(function (v) {
       var tab = el['tab' + cap(v)];
@@ -312,7 +326,18 @@
     });
 
     if (view === 'create') renderCreate();
-    if (view === 'settings') renderSettings();
+    if (view === 'scan') renderAccess();
+  }
+
+  function openSettings() {
+    state.settingsOpen = true;
+    el.panelCreate.hidden = true;
+    el.panelScan.hidden = true;
+    el.panelSettings.hidden = false;
+    el.settingsBtn.setAttribute('aria-expanded', 'true');
+    renderSettings();
+    renderAccess();
+    el.settingsBack.focus();
   }
 
   function bindTabs() {
@@ -333,118 +358,22 @@
         el['tab' + cap(VIEWS[next])].focus();
       });
     });
-  }
 
-  /* ---------- Page panel ---------- */
-  function emptyPage(message) {
-    state.page.text = '';
-    state.page.tabId = 0;
-    el.pageCanvas.hidden = true;
-    el.pageActions.hidden = true;
-    el.pageScanLink.hidden = true;
-    el.pageTitle.textContent = 'Nothing to encode';
-    el.pageUrl.hidden = true;
-    el.pageNote.hidden = false;
-    el.pageNote.textContent = message;
-  }
-
-  function renderPage(text, title, url) {
-    state.page.text = text;
-    state.page.title = title || text;
-    state.page.url = url || '';
-
-    var info = QR.draw(el.pageCanvas, {
-      text: text,
-      size: settings.size,
-      ecc: settings.ecc,
-      fg: settings.fg,
-      bg: settings.bg
+    el.settingsBtn.addEventListener('click', function () {
+      if (state.settingsOpen) go(state.view);
+      else openSettings();
     });
 
-    if (!info.ok) {
-      el.pageCanvas.hidden = true;
-      el.pageActions.hidden = true;
-      el.pageNote.hidden = false;
-      el.pageNote.textContent = info.empty
-        ? 'There is nothing on this page to encode.'
-        : 'This address is too long to fit in one code.';
-      return;
-    }
+    el.settingsBack.addEventListener('click', function () { go(state.view); });
 
-    el.pageCanvas.hidden = false;
-    el.pageNote.hidden = true;
-    el.pageActions.hidden = false;
-    el.pageTitle.textContent = title || text;
-    el.pageTitle.title = title || text;
-    el.pageUrl.textContent = url || '';
-    el.pageUrl.title = url || '';
-    el.pageUrl.hidden = !url;
-    el.pageScanLink.hidden = !(state.page.tabId && /^(https?|file):/i.test(url));
-  }
-
-  function loadActiveTab() {
-    return chrome.tabs.query({ active: true, currentWindow: true }).then(function (tabs) {
-      var tab = tabs && tabs[0];
-
-      if (!tab || !tab.id) {
-        emptyPage('Open the popup from a page to encode it.');
-        return;
-      }
-
-      state.page.tabId = tab.id;
-      state.page.windowId = tab.windowId;
-
-      if (!tab.url) {
-        emptyPage('Chrome keeps this page private, so there is no address to encode.');
-        return;
-      }
-
-      renderPage(tab.url, tab.title || hostOf(tab.url) || tab.url, tab.url);
-    }).catch(function () {
-      emptyPage('The active tab could not be read.');
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && state.settingsOpen) go(state.view);
     });
   }
 
-  function bindPage() {
-    el.pagePng.addEventListener('click', function () {
-      if (!state.page.text) return;
-      saveCanvas(el.pageCanvas, fileName('png'));
-    });
-
-    el.pageSvg.addEventListener('click', function () {
-      if (!state.page.text) return;
-      var markup = QR.toSvg({
-        text: state.page.text,
-        size: settings.size,
-        ecc: settings.ecc,
-        fg: settings.fg,
-        bg: settings.bg
-      });
-      if (!markup) { toast('Could not build the SVG.', true); return; }
-      saveBlob(new Blob([markup], { type: 'image/svg+xml' }), fileName('svg'));
-    });
-
-    el.pageCopy.addEventListener('click', function () {
-      if (!state.page.text) return;
-      copyCanvas(el.pageCanvas, 'Copied the code image.');
-    });
-
-    el.pageEdit.addEventListener('click', function () {
-      if (!state.page.text) return;
-      var isUrl = /^https?:\/\//i.test(state.page.text);
-      setType(isUrl ? 'link' : 'text');
-      fillFields(isUrl ? { url: state.page.text } : { text: state.page.text });
-      go('create');
-    });
-
-    el.pageScanLink.addEventListener('click', function () {
-      go('scan');
-      startPageScan();
-    });
-  }
-
-  /* ---------- Create panel ---------- */
+  /* ---------- Create ---------- */
   var TYPES = [
+    { id: 'page', label: 'This page' },
     { id: 'text', label: 'Text' },
     { id: 'link', label: 'Link' },
     { id: 'wifi', label: 'Wi-Fi' },
@@ -499,7 +428,7 @@
     TYPES.forEach(function (type) {
       var chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = 'chip';
+      chip.className = 'chip' + (type.id === 'page' ? ' chip-page' : '');
       chip.textContent = type.label;
       chip.setAttribute('role', 'tab');
       chip.setAttribute('data-type', type.id);
@@ -516,7 +445,14 @@
       chip.setAttribute('aria-selected', chip.getAttribute('data-type') === type ? 'true' : 'false');
     });
 
-    renderForm(type);
+    if (type === 'page') {
+      el.formArea.textContent = '';
+      el.formArea.hidden = true;
+    } else {
+      el.formArea.hidden = false;
+      renderForm(type);
+    }
+
     renderCreate();
   }
 
@@ -529,6 +465,7 @@
         wrap.className = 'check';
         var box = document.createElement('input');
         box.type = 'checkbox';
+        box.id = 'f-' + field.name;
         box.name = field.name;
         box.addEventListener('change', renderCreate);
         var text = document.createElement('span');
@@ -608,14 +545,37 @@
     return QR.build(state.create.type, fields);
   }
 
+  function currentPayload() {
+    if (state.create.type === 'page') return state.page.text;
+    return buildPayload();
+  }
+
   function renderCreate() {
-    var text = buildPayload();
+    var isPage = state.create.type === 'page';
+    var text = currentPayload();
     state.create.text = text;
+
+    el.pageIdentity.hidden = !isPage;
+    el.pageScanLink.hidden = !(isPage && state.page.tabId && /^https?:/i.test(state.page.url));
+
+    if (isPage) {
+      el.pageTitle.textContent = state.page.title || 'This page';
+      el.pageTitle.title = state.page.title || '';
+      el.pageUrl.textContent = state.page.url || '';
+      el.pageUrl.title = state.page.url || '';
+      el.pageUrl.hidden = !state.page.url;
+    }
 
     if (!text) {
       el.createCanvas.hidden = true;
       el.createNote.hidden = false;
-      el.createNote.textContent = 'Fill in the form to see the code.';
+      el.createNote.textContent = isPage
+        ? (state.page.tabId
+          ? 'There is nothing on this page to encode.'
+          : 'Open the popup from a page to make a code for it.')
+        : 'Fill in the form to see the code.';
+      el.pageActions.hidden = true;
+      el.createActions.hidden = true;
       setStatus(el.createStatus, '');
       return;
     }
@@ -626,29 +586,64 @@
       ecc: settings.ecc,
       fg: settings.fg,
       bg: settings.bg,
-      logo: state.create.logo
+      logo: isPage ? null : state.create.logo
     });
 
     if (!info.ok) {
       el.createCanvas.hidden = true;
       el.createNote.hidden = false;
       el.createNote.textContent = 'That payload is too long for one code. Try a shorter one, or lower the error correction.';
+      el.pageActions.hidden = true;
+      el.createActions.hidden = true;
       setStatus(el.createStatus, 'Too long to encode.', 'error');
       return;
     }
 
     el.createCanvas.hidden = false;
     el.createNote.hidden = true;
+    el.pageActions.hidden = !isPage;
+    el.createActions.hidden = isPage;
     setStatus(el.createStatus, '');
   }
 
-  function bindCreate() {
-    el.sizeSelect.addEventListener('change', function () {
-      saveSettings({ size: parseInt(el.sizeSelect.value, 10) || 512 });
-      renderSettings();
-      renderCreate();
+  function bindPage() {
+    el.pagePng.addEventListener('click', function () {
+      if (!state.page.text) return;
+      saveCanvas(el.createCanvas, fileName('png'));
     });
 
+    el.pageSvg.addEventListener('click', function () {
+      if (!state.page.text) return;
+      var markup = QR.toSvg({
+        text: state.page.text,
+        size: settings.size,
+        ecc: settings.ecc,
+        fg: settings.fg,
+        bg: settings.bg
+      });
+      if (!markup) { toast('Could not build the SVG.', true); return; }
+      saveBlob(new Blob([markup], { type: 'image/svg+xml' }), fileName('svg'));
+    });
+
+    el.pageCopy.addEventListener('click', function () {
+      if (!state.page.text) return;
+      copyCanvas(el.createCanvas, 'Copied the code image.');
+    });
+
+    el.pageEdit.addEventListener('click', function () {
+      if (!state.page.text) return;
+      var isUrl = /^https?:\/\//i.test(state.page.text);
+      setType(isUrl ? 'link' : 'text');
+      fillFields(isUrl ? { url: state.page.text } : { text: state.page.text });
+    });
+
+    el.pageScanLink.addEventListener('click', function () {
+      go('scan');
+      startPageScan();
+    });
+  }
+
+  function bindCreate() {
     el.logoBtn.addEventListener('click', function () { el.logoInput.click(); });
 
     el.logoInput.addEventListener('change', function () {
@@ -710,7 +705,28 @@
     });
   }
 
-  /* ---------- Scan panel ---------- */
+  function loadActiveTab() {
+    return chrome.tabs.query({ active: true, currentWindow: true }).then(function (tabs) {
+      var tab = tabs && tabs[0];
+
+      state.page = { text: '', title: '', url: '', tabId: 0, windowId: 0 };
+
+      if (!tab || !tab.id) return;
+
+      state.page.tabId = tab.id;
+      state.page.windowId = tab.windowId;
+
+      if (!tab.url) return;
+
+      state.page.text = tab.url;
+      state.page.url = tab.url;
+      state.page.title = tab.title || hostOf(tab.url) || tab.url;
+    }).catch(function () {
+      state.page = { text: '', title: '', url: '', tabId: 0, windowId: 0 };
+    });
+  }
+
+  /* ---------- Scan ---------- */
   var WHERE_LABEL = {
     image: 'image',
     canvas: 'canvas',
@@ -803,7 +819,7 @@
   function resetScan() {
     /* Bumping the generation makes any scan still in flight drop its results
        instead of writing them into the new list. */
-    state.scan = { hits: [], seen: {}, blocked: [], gen: (state.scan.gen || 0) + 1 };
+    state.scan = { hits: [], seen: {}, blocked: [], gen: (state.scan.gen || 0) + 1, highlighted: 0 };
     el.scanResults.textContent = '';
     el.permission.hidden = true;
     return state.scan.gen;
@@ -861,7 +877,24 @@
     });
   }
 
-  function screenshotPass() {
+  function viewportMetrics(tabId) {
+    return chrome.scripting.executeScript({
+      target: { tabId: tabId },
+      func: function () {
+        return {
+          w: window.innerWidth,
+          h: window.innerHeight,
+          x: window.scrollX,
+          y: window.scrollY,
+          dpr: window.devicePixelRatio || 1
+        };
+      }
+    }).then(function (results) {
+      return results && results[0] && results[0].result;
+    }).catch(function () { return null; });
+  }
+
+  function screenshotPass(tabId) {
     if (!settings.screenshot) return Promise.resolve([]);
 
     var windowId = state.page.windowId;
@@ -873,18 +906,111 @@
       });
 
     return ready.then(function (id) {
-      if (!id) return [];
-      return chrome.tabs.captureVisibleTab(id, { format: 'png' }).then(function (dataUrl) {
-        return Decode.imageAll(dataUrl, { maxEdge: 1600, multi: settings.deepScan });
-      }).then(function (hits) {
-        return (hits || []).map(function (hit) {
-          return { text: hit.text, format: hit.format, where: 'screenshot' };
+      if (!id) return null;
+      return Promise.all([
+        chrome.tabs.captureVisibleTab(id, { format: 'png' }).catch(function () { return null; }),
+        viewportMetrics(tabId)
+      ]);
+    }).then(function (pair) {
+      if (!pair) return [];
+
+      var dataUrl = pair[0];
+      var metrics = pair[1];
+      if (!dataUrl || !metrics) return [];
+
+      return Decode.imageAllSized(dataUrl, {
+        maxEdge: 1600,
+        multi: settings.deepScan,
+        oned: settings.oned,
+        deadline: Date.now() + 5000
+      }).then(function (res) {
+        if (!res || !res.hits || !res.hits.length || !res.width) return [];
+
+        var sx = metrics.w / res.width;
+        var sy = metrics.h / res.height;
+
+        return res.hits.map(function (hit) {
+          var out = { text: hit.text, format: hit.format, where: 'screenshot', rect: null };
+
+          if (hit.box) {
+            out.rect = {
+              x: hit.box.x * sx + metrics.x,
+              y: hit.box.y * sy + metrics.y,
+              w: hit.box.w * sx,
+              h: hit.box.h * sy
+            };
+          }
+
+          return out;
         });
-      }).catch(function () {
-        /* Restricted pages and windows without a tab simply have no shot. */
-        return [];
       });
+    }).catch(function () { return []; });
+  }
+
+  /* Two passes can land on the same code; same text with centres inside one
+     code-width is one box. Same text across the page stays two boxes. */
+  function dedupeNear(hits) {
+    var out = [];
+
+    (hits || []).forEach(function (hit) {
+      if (!hit || !hit.text || !hit.rect) return;
+
+      for (var i = 0; i < out.length; i++) {
+        if (out[i].text !== hit.text) continue;
+
+        var a = out[i].rect;
+        var b = hit.rect;
+        var dx = (a.x + a.w / 2) - (b.x + b.w / 2);
+        var dy = (a.y + a.h / 2) - (b.y + b.h / 2);
+        var reach = Math.max(20, Math.min(a.w, a.h, b.w, b.h));
+
+        if (Math.sqrt(dx * dx + dy * dy) < reach) return;
+      }
+
+      out.push(hit);
     });
+
+    return out;
+  }
+
+  function paintHighlights(hits) {
+    if (!state.page.tabId) return Promise.resolve();
+    if (settings.highlight === 0) return Promise.resolve();
+
+    var boxes = dedupeNear(hits);
+    if (!boxes.length) return Promise.resolve();
+
+    var opts = settings.highlight < 0
+      ? { sticky: true }
+      : { sticky: false, ms: settings.highlight * 1000 };
+
+    return chrome.scripting.executeScript({
+      target: { tabId: state.page.tabId },
+      func: function (payload, options) {
+        if (!window.__qrPageScan) return 0;
+        return window.__qrPageScan.show(payload, options);
+      },
+      args: [
+        boxes.map(function (hit) { return { text: hit.text, rect: hit.rect }; }),
+        opts
+      ]
+    }).then(function (results) {
+      var count = results && results[0] && results[0].result;
+      state.scan.highlighted = count || 0;
+    }).catch(function () {});
+  }
+
+  function clearOnPage() {
+    if (!state.page.tabId) return Promise.resolve();
+
+    return chrome.scripting.executeScript({
+      target: { tabId: state.page.tabId },
+      func: function () {
+        if (window.__qrPageScan) window.__qrPageScan.clear();
+      }
+    }).then(function () {
+      state.scan.highlighted = 0;
+    }).catch(function () {});
   }
 
   function startPageScan() {
@@ -898,17 +1024,18 @@
     var gen = resetScan();
     var startedAt = Date.now();
     setScanStatus('Looking for codes on this page…');
+    tellPort(tabId);
 
     ensureInjected(tabId).then(function () {
       return chrome.scripting.executeScript({
         target: { tabId: tabId },
-        func: function (budget, highlightMs) {
+        func: function (budget, multi) {
           window.__qrScanResult = null;
-          window.__qrPageScan.run(budget, { highlightMs: highlightMs }).then(function (result) {
+          window.__qrPageScan.run(budget, { multi: multi }).then(function (result) {
             window.__qrScanResult = result;
           });
         },
-        args: [7000, settings.highlight * 1000]
+        args: [7000, !!settings.deepScan]
       });
     }).then(function () {
       return pollScanResult(tabId, 60);
@@ -919,11 +1046,11 @@
       var blocked = (result && result.blocked) || [];
       var stats = (result && result.stats) || {};
 
-      return screenshotPass().then(function (shotHits) {
+      return screenshotPass(tabId).then(function (shotHits) {
         return { hits: hits.concat(shotHits), blocked: blocked, stats: stats };
       });
     }).then(function (out) {
-      if (!out || gen !== state.scan.gen) return;
+      if (!out || gen !== state.scan.gen) return null;
 
       state.scan.blocked = out.blocked;
       out.hits.forEach(addHit);
@@ -942,6 +1069,8 @@
       }
 
       if (out.blocked.length) askPermission(out.blocked, gen);
+
+      return paintHighlights(out.hits);
     }).catch(function (err) {
       if (gen !== state.scan.gen) return;
       setScanStatus(scanError(err), 'error');
@@ -960,48 +1089,63 @@
     return 'The page could not be scanned. Try an image instead.';
   }
 
-  function askPermission(urls, gen) {
-    var origins = [];
+  /* ---------- permission: all sites, once ---------- */
+  function hasAllSites() {
+    return chrome.permissions.contains({ origins: ALL_ORIGINS }).catch(function () { return false; });
+  }
 
-    urls.forEach(function (url) {
-      try {
-        var origin = new URL(url).origin + '/*';
-        if (origins.indexOf(origin) === -1) origins.push(origin);
-      } catch (e) { /* data: and blob: need no permission */ }
+  function requestAllSites() {
+    return hasAllSites().then(function (granted) {
+      if (granted) return true;
+      return chrome.permissions.request({ origins: ALL_ORIGINS }).catch(function () { return false; });
     });
+  }
 
-    if (!origins.length) return;
+  function renderAccess() {
+    hasAllSites().then(function (granted) {
+      el.accessState.textContent = granted
+        ? 'On. Codes inside images hosted on other sites can be read.'
+        : 'Off. Codes inside images hosted on other sites cannot be read.';
+      el.accessBtn.textContent = granted ? 'Revoke access' : 'Allow all sites';
+      el.accessBtn.setAttribute('data-granted', granted ? 'true' : 'false');
+    });
+  }
 
+  function askPermission(blocked, gen) {
     el.permission.hidden = false;
     el.permissionText.textContent =
-      'Some codes sit on images hosted by another site, so the page itself cannot read their pixels. ' +
-      'Allow that site and they will be checked here — nothing is uploaded.';
+      'Some codes sit inside images hosted by another site, so the page itself cannot read their pixels. ' +
+      'Allow all sites once and they will be checked here — nothing is uploaded.';
 
-    el.permissionBtn.textContent = origins.length === 1
-      ? 'Allow ' + (hostOf(origins[0].replace('/*', '')) || 'this site')
-      : 'Allow ' + origins.length + ' sites';
+    el.permissionBtn.textContent = 'Allow all sites';
 
     el.permissionBtn.onclick = function () {
       el.permissionBtn.disabled = true;
 
-      chrome.permissions.request({ origins: origins }).then(function (granted) {
+      requestAllSites().then(function (granted) {
         el.permissionBtn.disabled = false;
         el.permission.hidden = true;
-        if (!granted) { toast('Access was not granted.', true); return null; }
+        renderAccess();
 
+        if (!granted) { toast('Access was not granted.', true); return null; }
         if (gen !== state.scan.gen) return null;
 
         setScanStatus('Reading the images that were blocked…');
-        return fetchHits(urls);
+        return fetchBlocked(blocked);
       }).then(function (found) {
         if (!found || gen !== state.scan.gen) return;
 
         var added = found.filter(addHit).length;
         var total = state.scan.hits.length;
 
-        if (added) setScanStatus('Found ' + total + (total === 1 ? ' code' : ' codes') + '.', 'ok');
-        else if (found.length) setScanStatus('Those images held codes already listed.', 'ok');
-        else setScanStatus('Those images held no code.');
+        if (added) {
+          setScanStatus('Found ' + total + (total === 1 ? ' code' : ' codes') + '.', 'ok');
+          paintHighlights(found);
+        } else if (found.length) {
+          setScanStatus('Those images held codes already listed.', 'ok');
+        } else {
+          setScanStatus('Those images held no code.');
+        }
       }).catch(function () {
         el.permissionBtn.disabled = false;
         toast('Chrome would not ask for that permission.', true);
@@ -1009,21 +1153,46 @@
     };
   }
 
-  function fetchHits(urls) {
+  function fetchBlocked(blocked) {
     var found = [];
 
-    return urls.reduce(function (chain, url) {
+    return blocked.reduce(function (chain, item) {
       return chain.then(function () {
-        return fetch(url, { credentials: 'include' })
+        return fetch(item.src, { credentials: 'include' })
           .then(function (res) { return res.ok ? res.blob() : null; })
           .catch(function () { return null; })
           .then(function (blob) {
             if (!blob) return null;
-            return Decode.imageAll(blob, { maxEdge: 1600, multi: true });
+
+            return Decode.imageAllSized(blob, {
+              maxEdge: 1600,
+              multi: settings.deepScan,
+              oned: settings.oned,
+              deadline: Date.now() + 5000
+            });
           })
-          .then(function (hits) {
-            (hits || []).forEach(function (hit) {
-              if (hit && hit.text) found.push({ text: hit.text, format: hit.format, where: 'image' });
+          .then(function (res) {
+            if (!res || !res.hits || !res.hits.length) return;
+
+            var rect = item.rect;
+
+            res.hits.forEach(function (hit) {
+              if (!hit || !hit.text) return;
+
+              var out = { text: hit.text, format: hit.format, where: 'image', rect: null };
+
+              if (rect && hit.box && res.width) {
+                var sx = rect.w / res.width;
+                var sy = rect.h / res.height;
+                out.rect = {
+                  x: rect.x + hit.box.x * sx,
+                  y: rect.y + hit.box.y * sy,
+                  w: hit.box.w * sx,
+                  h: hit.box.h * sy
+                };
+              }
+
+              found.push(out);
             });
           })
           .catch(function () {});
@@ -1045,7 +1214,13 @@
     var gen = state.scan.gen;
     setScanStatus('Reading the image…');
 
-    Decode.imageAll(file, { maxEdge: 1600, multi: settings.deepScan }).then(function (hits) {
+    Decode.imageAllSized(file, {
+      maxEdge: 1600,
+      multi: settings.deepScan,
+      oned: settings.oned,
+      deadline: Date.now() + 6000
+    }).then(function (res) {
+      var hits = res && res.hits;
       if (gen !== state.scan.gen) return;
 
       if (!hits || !hits.length) {
@@ -1139,6 +1314,30 @@
       resetScan();
       decodeFile(image, 'file');
     });
+
+    el.clearHighlights.addEventListener('click', function () {
+      clearOnPage().then(function () { toast('Highlights cleared.'); });
+    });
+
+    el.accessBtn.addEventListener('click', function () {
+      el.accessBtn.disabled = true;
+
+      hasAllSites().then(function (granted) {
+        if (granted) {
+          return chrome.permissions.remove({ origins: ALL_ORIGINS }).then(function () {
+            toast('Access revoked.');
+          });
+        }
+        return requestAllSites().then(function (ok) {
+          toast(ok ? 'Access granted.' : 'Access was not granted.', !ok);
+        });
+      }).catch(function () {
+        toast('Chrome would not change that permission.', true);
+      }).then(function () {
+        el.accessBtn.disabled = false;
+        renderAccess();
+      });
+    });
   }
 
   /* ---------- opened from a context menu ---------- */
@@ -1149,9 +1348,10 @@
 
     if (text) {
       var parsed = QR.parse(text);
-      state.page.tabId = 0;
-      renderPage(text, parsed.title || firstLine(text), '');
-      go('page');
+      go('create');
+
+      setType(parsed.kind === 'url' ? 'link' : 'text');
+      fillFields(parsed.kind === 'url' ? { url: parsed.text } : { text: parsed.text });
       return true;
     }
 
@@ -1163,9 +1363,17 @@
 
       fetch(image, { credentials: 'include' })
         .then(function (res) { return res.ok ? res.blob() : Promise.reject(new Error('fetch')); })
-        .then(function (blob) { return Decode.imageAll(blob, { maxEdge: 1600, multi: settings.deepScan }); })
-        .then(function (hits) {
+        .then(function (blob) {
+          return Decode.imageAllSized(blob, {
+            maxEdge: 1600,
+            multi: settings.deepScan,
+            oned: settings.oned,
+            deadline: Date.now() + 5000
+          });
+        })
+        .then(function (res) {
           if (gen !== state.scan.gen) return;
+          var hits = res && res.hits;
           if (!hits || !hits.length) { setScanStatus('No code found in that image.', 'error'); return; }
           addHits(hits, 'image');
           var total = state.scan.hits.length;
@@ -1183,30 +1391,26 @@
   }
 
   function askImagePermission(src) {
-    var origin;
-
-    try { origin = new URL(src).origin + '/*'; }
-    catch (e) { setScanStatus('That image could not be read.', 'error'); return; }
-
     var gen = state.scan.gen;
 
     el.permission.hidden = false;
     el.permissionText.textContent =
-      'That image is hosted by ' + (hostOf(src) || 'another site') +
-      '. Allow access and it will be read here — nothing is uploaded.';
-    el.permissionBtn.textContent = 'Allow ' + (hostOf(src) || 'this site');
+      'That image is hosted by another site. Allow all sites once and it will be read here — nothing is uploaded.';
+    el.permissionBtn.textContent = 'Allow all sites';
 
     el.permissionBtn.onclick = function () {
       el.permissionBtn.disabled = true;
 
-      chrome.permissions.request({ origins: [origin] }).then(function (granted) {
+      requestAllSites().then(function (granted) {
         el.permissionBtn.disabled = false;
         el.permission.hidden = true;
+        renderAccess();
+
         if (!granted) { toast('Access was not granted.', true); return null; }
         if (gen !== state.scan.gen) return null;
 
         setScanStatus('Reading the image…');
-        return fetchHits([src]);
+        return fetchBlocked([{ src: src, rect: null }]);
       }).then(function (found) {
         if (!found || gen !== state.scan.gen) return;
         if (!found.length) { setScanStatus('No code found in that image.', 'error'); return; }
@@ -1220,7 +1424,7 @@
     };
   }
 
-  /* ---------- Settings panel ---------- */
+  /* ---------- settings ---------- */
   function markSeg(node, value) {
     if (!node) return;
 
@@ -1242,6 +1446,7 @@
     el.setAutoScan.checked = !!settings.autoScan;
     el.setScreenshot.checked = !!settings.screenshot;
     el.setDeepScan.checked = !!settings.deepScan;
+    el.setOned.checked = !!settings.oned;
     el.setHighlight.value = String(settings.highlight);
 
     var ratio = contrastRatio(settings.fg, settings.bg);
@@ -1254,8 +1459,6 @@
       el.setContrast.hidden = true;
       el.setContrast.textContent = '';
     }
-
-    el.sizeSelect.value = String(settings.size);
   }
 
   function bindSeg(node, key, onChange) {
@@ -1310,25 +1513,51 @@
       saveSettings({ deepScan: el.setDeepScan.checked });
     });
 
+    el.setOned.addEventListener('change', function () {
+      saveSettings({ oned: el.setOned.checked });
+    });
+
     el.setHighlight.addEventListener('change', function () {
-      saveSettings({ highlight: parseInt(el.setHighlight.value, 10) || 0 });
+      saveSettings({ highlight: parseInt(el.setHighlight.value, 10) });
     });
 
     el.setReset.addEventListener('click', function () {
       saveSettings(DEFAULTS);
       applyTheme();
       renderSettings();
+      renderAccess();
       refreshCodes();
       toast('Settings reset.');
     });
   }
 
+  /* ---------- clear on popup close ---------- */
+  var popupPort = null;
+
+  function connectPort() {
+    try {
+      popupPort = chrome.runtime.connect({ name: 'qr-popup' });
+    } catch (e) {
+      popupPort = null;
+    }
+  }
+
+  function tellPort(tabId) {
+    if (!popupPort || !tabId) return;
+    try { popupPort.postMessage({ type: 'qr-scan-tab', tabId: tabId }); } catch (e) {}
+  }
+
+  function clearOnClose() {
+    if (!state.page.tabId) return;
+    try { chrome.tabs.sendMessage(state.page.tabId, { type: 'qr:clear' }); } catch (e) {}
+  }
+
   /* ---------- boot ---------- */
   function autoCopyPage() {
-    if (!settings.autoCopy || !state.page.text) return;
+    if (!settings.autoCopy || state.create.type !== 'page' || !state.page.text) return;
     if (!navigator.clipboard || typeof window.ClipboardItem === 'undefined') return;
 
-    canvasBlob(el.pageCanvas).then(function (blob) {
+    canvasBlob(el.createCanvas).then(function (blob) {
       if (!blob) return null;
       return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     }).then(function () {
@@ -1346,21 +1575,28 @@
     bindCreate();
     bindScan();
     bindSettings();
+    connectPort();
+
+    window.addEventListener('pagehide', clearOnClose);
+    window.addEventListener('unload', clearOnClose);
 
     loadSettings().then(function () {
       applyTheme();
       renderSettings();
+      renderAccess();
 
       if (initFromLocation()) return null;
 
-      go('page');
-
       return loadActiveTab().then(function () {
+        setType(state.page.text ? 'page' : 'text');
+        go('create');
+
         if (settings.autoScan && state.page.tabId) {
           go('scan');
           startPageScan();
           return;
         }
+
         autoCopyPage();
       });
     });

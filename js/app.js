@@ -107,6 +107,7 @@
     share: '<circle cx="17.5" cy="5.5" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M9 10.8l6-3.6M9 13.2l6 3.6"/>',
     edit: '<path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M14 6l4 4"/>',
     app: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
+    gear: '<circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.1M12 18.7v2.1M20.8 12h-2.1M5.3 12H3.2M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5M18.2 18.2l-1.5-1.5M7.3 7.3L5.8 5.8"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>'
   };
 
@@ -428,15 +429,31 @@
       actions.push({ label: 'Open in app', icon: 'app', primary: true, href: parsed.href });
       actions.push({ label: 'Copy link', icon: 'copy', run: function () { copyText(parsed.href, 'Link copied.'); } });
     } else if (parsed.kind === 'wifi') {
+      var canJoin = !!(window.Native && typeof window.Native.joinWifi === 'function');
+
+      if (canJoin) {
+        actions.push({
+          label: 'Connect', icon: 'wifi', primary: true,
+          run: function () { joinWifi(f); }
+        });
+      }
+
       if (f.pass) {
         actions.push({
-          label: 'Copy password', icon: 'copy', primary: true,
+          label: 'Copy password', icon: 'copy', primary: !canJoin,
           run: function () { copyText(f.pass, 'Password copied.'); }
         });
       } else {
         actions.push({
-          label: 'Copy network name', icon: 'copy', primary: true,
+          label: 'Copy network name', icon: 'copy', primary: !canJoin,
           run: function () { copyText(f.ssid || '', 'Network name copied.'); }
+        });
+      }
+
+      if (canJoin) {
+        actions.push({
+          label: 'Open Wi-Fi settings', icon: 'gear',
+          run: function () { openWifiSettings(); }
         });
       }
     } else if (parsed.kind === 'contact') {
@@ -940,11 +957,67 @@
       ? parsed.text
       : QR.build('contact', parsed.fields || {});
     if (!vcf) return;
+
     var name = ((parsed.fields && parsed.fields.name) || 'contact')
       .replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'contact';
-    downloadBlob(new Blob([vcf], { type: 'text/vcard' }), name + '.vcf').then(function (ok) {
+    var filename = name + '.vcf';
+    var blob = new Blob([vcf], { type: 'text/vcard' });
+
+    /* In the APK a .vcf left in Downloads is never offered to the user — that
+       is the dead end this replaces. Hand the file straight to the contact
+       importer, and only fall back to Downloads if Android cannot. */
+    if (window.Native && typeof window.Native.viewFile === 'function') {
+      toast('Opening the contact import\u2026');
+      blobToBase64(blob).then(function (base64) {
+        return window.Native.viewFile(base64, filename, 'text/x-vcard');
+      }).catch(function () {
+        return downloadBlob(blob, filename).then(function (ok) {
+          toast(ok ? 'Contact file saved to Downloads.' : 'Could not save the contact file.', !ok);
+        });
+      });
+      return;
+    }
+
+    downloadBlob(blob, filename).then(function (ok) {
       toast(ok ? 'Contact file saved.' : 'Could not save the contact file.', !ok);
     });
+  }
+
+  /* Wi-Fi: Android's own add-network screen saves the network properly and
+     needs no runtime permission. Whatever it cannot express — WEP, a
+     passphrase outside 8-63 characters, Android 9 or older — falls back to
+     copying the password and opening the Wi-Fi list, which always works. */
+  function joinWifi(f) {
+    if (!window.Native || typeof window.Native.joinWifi !== 'function') return;
+
+    Promise.resolve(window.Native.joinWifi(f.ssid, f.pass, f.sec, f.hidden))
+      .then(function () {
+        toast('Approve the network on the next screen.');
+      })
+      .catch(function (error) {
+        if (error && error.code === 'invalid') {
+          toast('That network code is missing a name.', true);
+          return;
+        }
+
+        if (f.pass) {
+          copyText(f.pass, 'Password copied \u2014 pick your network in Wi-Fi settings.');
+        } else {
+          toast('Pick your network in Wi-Fi settings.');
+        }
+        openWifiSettings();
+      });
+  }
+
+  function openWifiSettings() {
+    if (!window.Native || typeof window.Native.openWifiSettings !== 'function') return;
+    try {
+      Promise.resolve(window.Native.openWifiSettings()).catch(function () {
+        toast('Could not open Wi-Fi settings.', true);
+      });
+    } catch (error) {
+      toast('Could not open Wi-Fi settings.', true);
+    }
   }
 
   /* ---------- image input ---------- */
@@ -989,11 +1062,45 @@
       el.scanCamera.addEventListener('change', function () { readInput(el.scanCamera); });
     }
 
-    if (navigator.clipboard && navigator.clipboard.read && window.isSecureContext) {
-      el.pasteBtn.hidden = false;
-    }
+    /* Two ways in. Inside the APK the WebView has no prompt to grant
+       navigator.clipboard, so the only path that can work is the native read.
+       On the web, the Clipboard API works and the document paste listener
+       below catches Ctrl+V. */
+    var nativeClipboard = !!(window.Native && typeof window.Native.readClipboard === 'function');
+    var webClipboard = !!(navigator.clipboard && navigator.clipboard.read && window.isSecureContext);
+
+    if (nativeClipboard || webClipboard) el.pasteBtn.hidden = false;
 
     el.pasteBtn.addEventListener('click', function () {
+      if (nativeClipboard) {
+        window.Native.readClipboard().then(function (clip) {
+          if (!clip || clip.kind === 'empty') {
+            toast('The clipboard is empty.', true);
+            return;
+          }
+
+          if (clip.kind === 'image' && clip.base64) {
+            handleImageFile(base64ToBlob(clip.base64, clip.mime));
+            return;
+          }
+
+          if (clip.kind === 'text' && looksLikePayload(clip.text)) {
+            showResult(String(clip.text).trim(), false);
+            return;
+          }
+
+          toast('Copied text only works here if it is a link, Wi-Fi, contact, email, phone, message or place.', true);
+        }).catch(function () {
+          toast('Could not read the clipboard.', true);
+        });
+        return;
+      }
+
+      if (!webClipboard) {
+        toast('This browser blocked the clipboard. Press Ctrl+V, or long-press and choose Paste.', true);
+        return;
+      }
+
       navigator.clipboard.read().then(function (items) {
         for (var i = 0; i < items.length; i++) {
           var types = items[i].types || [];
@@ -1006,9 +1113,9 @@
             }
           }
         }
-        toast('No image on the clipboard.', true);
+        toast('No image on the clipboard. Copy a screenshot or a saved picture.', true);
       }).catch(function () {
-        toast('Clipboard access was blocked.', true);
+        toast('This browser blocked the clipboard. Press Ctrl+V, or long-press and choose Paste.', true);
       });
     });
 
@@ -1952,6 +2059,29 @@
       reader.onerror = function () { reject(reader.error || new Error('read failed')); };
       reader.readAsDataURL(blob);
     });
+  }
+
+  /* The native clipboard hands back raw bytes, not a Blob. */
+  function base64ToBlob(base64, mime) {
+    var binary = atob(base64);
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: mime || 'image/png' });
+  }
+
+  /* Text from the clipboard only becomes a result when it is something this
+     app already understands. A stale link must never open a browser by itself,
+     so callers pass save = false (no history, no auto-open). */
+  function looksLikePayload(text) {
+    var value = String(text || '').trim();
+    return /^https?:\/\//i.test(value) ||
+      /^WIFI:/i.test(value) ||
+      /^BEGIN:VCARD/i.test(value) ||
+      /^mailto:/i.test(value) ||
+      /^tel:/i.test(value) ||
+      /^SMSTO:/i.test(value) ||
+      /^sms:/i.test(value) ||
+      /^geo:/i.test(value);
   }
 
   /* The APK has no download manager behind an <a download>, so the native

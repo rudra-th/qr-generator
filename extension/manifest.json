@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "QR / Offline",
   "short_name": "QR",
-  "version": "1.0.0",
-  "description": "A QR code for this page, and every QR code already on it — decoded on your own machine.",
+  "version": "1.1.0",
+  "description": "A QR code for this page, and every QR code already on it — highlighted, clickable, and decoded on your own machine.",
   "minimum_chrome_version": "102",
 
   "action": {
