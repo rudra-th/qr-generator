@@ -107,7 +107,7 @@ not build from source.
    release.
 2. Confirm Fastlane metadata exists (it does now):
    `title.txt`, `short_description.txt` (≤ 80 chars), `full_description.txt`,
-   `images/icon.png`, `images/phoneScreenshots/1..3.png`, and
+   `images/icon.png`, `images/phoneScreenshots/1..4.png`, and
    `changelogs/2.txt`.
 3. Open a new issue at <https://codeberg.org/IzzyOnDroid/repodata/issues>
    titled `New app: QR / Offline (com.rudra.qroffline)` and include:

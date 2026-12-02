@@ -149,11 +149,17 @@ GitHub topics (already applied):
 | App icon | 512 × 512 PNG | `icons/icon-512.png` |
 | Adaptive / maskable icon | 512 × 512 PNG | `icons/icon-maskable-512.png` |
 | Feature graphic | 1024 × 500 PNG | **to make** |
-| Phone screenshots (Play) | 2–8, 16:9 or 9:16, ≥ 320 px | `docs/screenshots/app-phone.png`, `landing-phone.png` |
+| Phone screenshots | 4 × 1080 × 1920 PNG | `fastlane/metadata/android/en-US/images/phoneScreenshots/1–4.png` (sources: `docs/screenshots/phone-*.png`) |
 | Chrome screenshots | 1280 × 800 or 640 × 400 | **to make from the popup** |
 | Chrome small promo tile | 440 × 280 | **to make** |
 | Orion icon | any square URL | raw GitHub `icons/icon-512.png` |
-| Orion screenshots | phone screenshots | raw GitHub `docs/screenshots/*.png` |
+| Orion screenshots | phone screenshots | raw GitHub `docs/screenshots/phone-*.png` |
+
+The phone screenshots are the app itself: Create with a live code, Scan, Recent,
+and a scanned Wi-Fi code with **Connect**. They are captured from the web build
+at a 432 × 768 viewport (2.5×) — the same UI the APK bundles; the Wi-Fi shot is
+taken with the native bridge present so it matches the APK, not the browser
+fallback.
 
 The feature graphic and the Chrome screenshots are the only listing assets not
 already in the repo. Everything else can be uploaded as it is.
