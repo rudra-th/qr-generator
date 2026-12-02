@@ -1,383 +1,328 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" class="no-js">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f3ec" id="themeColor">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f3ec">
 <title>QR / Offline — scan and make QR codes on your device</title>
-<meta name="description" content="Scan and generate QR codes entirely on your device. No accounts, no tracking, no CDN. Close your Wi-Fi and it still works.">
+<meta name="description" content="A QR scanner and generator that runs on your device. No account, no upload, no network. Open it in a tab, install it to your home screen, or run the signed Android build.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2317150f'/%3E%3Cpath d='M7 11V8.5A1.5 1.5 0 0 1 8.5 7H11' stroke='%23ff5a1f' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M13 7h2.5A1.5 1.5 0 0 1 17 8.5V11' stroke='%23f6f3ec' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M17 13v2.5a1.5 1.5 0 0 1-1.5 1.5H13' stroke='%23f6f3ec' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M11 17H8.5A1.5 1.5 0 0 1 7 15.5V13' stroke='%23f6f3ec' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>
-(function () {
-  try {
-    var s = JSON.parse(localStorage.getItem('qr_settings_v1') || '{}');
-    var t = s.theme || localStorage.getItem('qr_theme_v1') || 'system';
-    var dark = t === 'dark' || (t === 'system' &&
-      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    if (s.motion === 'reduced') document.documentElement.setAttribute('data-motion', 'reduced');
-    var m = document.getElementById('themeColor');
-    if (m) m.setAttribute('content', dark ? '#121110' : '#f6f3ec');
-  } catch (e) {}
-})();
-</script>
+<script>document.documentElement.className = 'js';</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="topbar">
-  <a class="brand" href="#" data-view="scan">
-    <svg class="mark" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-      <path class="sig" d="M4 9.5V6a2 2 0 0 1 2-2h3.5"/>
-      <path class="ink" d="M14.5 4H18a2 2 0 0 1 2 2v3.5"/>
-      <path class="ink" d="M20 14.5V18a2 2 0 0 1-2 2h-3.5"/>
-      <path class="ink" d="M9.5 20H6a2 2 0 0 1-2-2v-3.5"/>
-      <rect class="core" x="9.5" y="9.5" width="5" height="5" rx="1"/>
+<header class="site-head">
+  <a class="brand" href="app.html" aria-label="QR / Offline app">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" fill="#ff5a1f"/>
+      <rect x="5" y="5" width="3" height="3" fill="#f6f3ec"/>
+      <rect x="14" y="3" width="7" height="7" fill="#17150f"/>
+      <rect x="16" y="5" width="3" height="3" fill="#f6f3ec"/>
+      <rect x="3" y="14" width="7" height="7" fill="#17150f"/>
+      <rect x="5" y="16" width="3" height="3" fill="#f6f3ec"/>
+      <rect x="14" y="14" width="3" height="3" fill="#17150f"/>
+      <rect x="18" y="18" width="3" height="3" fill="#ff5a1f"/>
     </svg>
-    <span class="brand-name">QR<span class="brand-sep">/</span>Offline</span>
+    <span class="brand-name">QR<span class="brand-slash">/</span>Offline</span>
   </a>
-
-  <div class="topbar-actions">
-    <button class="iconbtn" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
-      </svg>
-    </button>
-  </div>
+  <nav class="site-nav" aria-label="Page">
+    <a href="#how">How it works</a>
+    <a href="#proof">Proof</a>
+    <a href="#get">Get the app</a>
+  </nav>
 </header>
-
-<nav class="tabs" aria-label="Mode">
-  <div class="tablist" role="tablist">
-    <button class="tab" id="tab-scan" type="button" role="tab" aria-controls="view-scan" aria-selected="true" data-view="scan">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 9V6a2 2 0 0 1 2-2h3"/><path d="M15 4h3a2 2 0 0 1 2 2v3"/>
-        <path d="M20 15v3a2 2 0 0 1-2 2h-3"/><path d="M9 20H6a2 2 0 0 1-2-2v-3"/>
-        <path d="M4 12h16" opacity=".55"/>
-      </svg>
-      <span>Scan</span>
-    </button>
-    <button class="tab" id="tab-create" type="button" role="tab" aria-controls="view-create" aria-selected="false" tabindex="-1" data-view="create">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>
-      </svg>
-      <span>Create</span>
-    </button>
-    <button class="tab" id="tab-recent" type="button" role="tab" aria-controls="view-recent" aria-selected="false" tabindex="-1" data-view="recent">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/>
-      </svg>
-      <span>Recent</span>
-    </button>
-  </div>
-</nav>
 
 <main id="main">
 
-  <!-- ============ SCAN ============ -->
-  <section class="view" id="view-scan" role="tabpanel" aria-labelledby="tab-scan" tabindex="0">
-    <div class="scan-layout">
-      <div class="scan-col">
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top" aria-labelledby="heroTitle">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <h1 id="heroTitle">Scan and make<br>QR codes offline</h1>
+        <p class="hero-lead">Point the camera at a code, or type anything and watch one draw. No account, no upload, no network.</p>
 
-        <div class="viewport" id="viewport" data-state="idle">
-          <video id="video" playsinline muted autoplay aria-label="Camera preview"></video>
-          <div class="vp-empty" id="vpEmpty">
-            <p class="vp-title">Point your camera at a code</p>
-            <p class="vp-sub">or use a photo you already have</p>
+        <form class="hero-live" id="heroLive" autocomplete="off">
+          <label class="hero-label" for="heroText">Type a link or a line of text</label>
+          <div class="hero-field">
+            <input id="heroText" name="heroText" type="text" value="https://qrcodeit.surge.sh/" spellcheck="false" autocomplete="off">
+            <button class="hero-clear" id="heroClear" type="button" aria-label="Reset the text" hidden>Reset</button>
           </div>
-          <div class="reticle" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-          <div class="vp-status" id="vpStatus" role="status"></div>
-        </div>
+          <p class="hero-note" id="heroNote" role="status" aria-live="polite">This code is real. Scan it with a phone.</p>
+        </form>
 
-        <div class="scan-actions" id="scanActions">
-          <button class="btn btn-primary" id="startBtn" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 9V6a2 2 0 0 1 2-2h3"/><path d="M15 4h3a2 2 0 0 1 2 2v3"/>
-              <path d="M20 15v3a2 2 0 0 1-2 2h-3"/><path d="M9 20H6a2 2 0 0 1-2-2v-3"/>
-            </svg>
-            <span id="startLabel">Start camera</span>
-          </button>
-          <div class="scan-secondary">
-            <label class="btn btn-quiet" for="scanCamera">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.2-1.8h5.2L15.8 6h1.7A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/>
-                <circle cx="12" cy="12.5" r="3.2"/>
-              </svg>
-              Take photo
-            </label>
-            <input type="file" id="scanCamera" accept="image/*" capture="environment" class="sr-only">
-            <label class="btn btn-quiet" for="scanFile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/>
-                <path d="M4 17l4.5-4.5a2 2 0 0 1 2.8 0L20 20"/>
-              </svg>
-              Choose image
-            </label>
-            <input type="file" id="scanFile" accept="image/*" class="sr-only">
-            <button class="btn btn-quiet" id="pasteBtn" type="button" hidden>Paste</button>
-          </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="app.html">Open the app</a>
+          <a class="btn btn-quiet" href="downloads/qr-offline-1.0.apk" download>Get the APK</a>
         </div>
-
-        <div class="scan-live" id="liveActions" hidden>
-          <button class="iconbtn" id="torchBtn" type="button" aria-pressed="false" aria-label="Turn flashlight on" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M8 3h8v3l-2.5 3.5V21h-3V9.5L8 6z"/><path d="M8 6h8"/>
-            </svg>
-          </button>
-          <button class="iconbtn" id="flipBtn" type="button" aria-label="Switch camera" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 12a8 8 0 0 1-13.7 5.7L4 15"/><path d="M4 12a8 8 0 0 1 13.7-5.7L20 9"/>
-              <path d="M4 20v-5h5"/><path d="M20 4v5h-5"/>
-            </svg>
-          </button>
-          <button class="btn btn-quiet" id="stopBtn" type="button">Stop</button>
-        </div>
-
-        <p class="micro" id="scanNote">
-          The camera feed never leaves this device. Photos you upload are decoded in the page and never sent anywhere.
-        </p>
       </div>
 
-      <aside class="result" id="result" data-open="false" aria-labelledby="resultTitle">
-        <div class="result-live" id="resultLive">
-          <div class="result-head">
-            <span class="chip-tag" id="resultKind">Code</span>
-            <button class="iconbtn result-close" id="resultClose" type="button" aria-label="Close result">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            </button>
-          </div>
-          <h2 class="result-title" id="resultTitle" tabindex="-1"></h2>
-          <p class="result-sub" id="resultSub"></p>
-          <p class="result-warn" id="resultWarn" hidden></p>
-          <pre class="result-body" id="resultBody"></pre>
-          <div class="result-actions" id="resultActions"></div>
-          <div class="result-foot">
-            <button class="btn btn-quiet" id="resultCopy" type="button">Copy text</button>
-            <button class="btn btn-quiet" id="resultAgain" type="button">Scan next</button>
-          </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg class="hero-motif" viewBox="0 0 700 700" focusable="false">
+          <rect width="700" height="700" fill="#ff5a1f"/>
+          <rect x="100" y="100" width="500" height="500" fill="#f6f3ec"/>
+        </svg>
+        <div class="hero-plate" data-ui>
+          <div class="hero-svg" id="heroSvg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/><path fill="#17150f" d="M31.03 31.03h7.76v7.76h-7.76zM38.79 31.03h7.76v7.76h-7.76zM46.55 31.03h7.76v7.76h-7.76zM54.30 31.03h7.76v7.76h-7.76zM62.06 31.03h7.76v7.76h-7.76zM69.82 31.03h7.76v7.76h-7.76zM77.58 31.03h7.76v7.76h-7.76zM100.85 31.03h7.76v7.76h-7.76zM108.61 31.03h7.76v7.76h-7.76zM116.36 31.03h7.76v7.76h-7.76zM131.88 31.03h7.76v7.76h-7.76zM170.67 31.03h7.76v7.76h-7.76zM178.42 31.03h7.76v7.76h-7.76zM186.18 31.03h7.76v7.76h-7.76zM193.94 31.03h7.76v7.76h-7.76zM201.70 31.03h7.76v7.76h-7.76zM209.45 31.03h7.76v7.76h-7.76zM217.21 31.03h7.76v7.76h-7.76zM31.03 38.79h7.76v7.76h-7.76zM77.58 38.79h7.76v7.76h-7.76zM93.09 38.79h7.76v7.76h-7.76zM108.61 38.79h7.76v7.76h-7.76zM116.36 38.79h7.76v7.76h-7.76zM131.88 38.79h7.76v7.76h-7.76zM170.67 38.79h7.76v7.76h-7.76zM217.21 38.79h7.76v7.76h-7.76zM31.03 46.55h7.76v7.76h-7.76zM46.55 46.55h7.76v7.76h-7.76zM54.30 46.55h7.76v7.76h-7.76zM62.06 46.55h7.76v7.76h-7.76zM77.58 46.55h7.76v7.76h-7.76zM93.09 46.55h7.76v7.76h-7.76zM116.36 46.55h7.76v7.76h-7.76zM139.64 46.55h7.76v7.76h-7.76zM155.15 46.55h7.76v7.76h-7.76zM170.67 46.55h7.76v7.76h-7.76zM186.18 46.55h7.76v7.76h-7.76zM193.94 46.55h7.76v7.76h-7.76zM201.70 46.55h7.76v7.76h-7.76zM217.21 46.55h7.76v7.76h-7.76zM31.03 54.30h7.76v7.76h-7.76zM46.55 54.30h7.76v7.76h-7.76zM54.30 54.30h7.76v7.76h-7.76zM62.06 54.30h7.76v7.76h-7.76zM77.58 54.30h7.76v7.76h-7.76zM93.09 54.30h7.76v7.76h-7.76zM100.85 54.30h7.76v7.76h-7.76zM131.88 54.30h7.76v7.76h-7.76zM147.39 54.30h7.76v7.76h-7.76zM155.15 54.30h7.76v7.76h-7.76zM170.67 54.30h7.76v7.76h-7.76zM186.18 54.30h7.76v7.76h-7.76zM193.94 54.30h7.76v7.76h-7.76zM201.70 54.30h7.76v7.76h-7.76zM217.21 54.30h7.76v7.76h-7.76zM31.03 62.06h7.76v7.76h-7.76zM46.55 62.06h7.76v7.76h-7.76zM54.30 62.06h7.76v7.76h-7.76zM62.06 62.06h7.76v7.76h-7.76zM77.58 62.06h7.76v7.76h-7.76zM100.85 62.06h7.76v7.76h-7.76zM116.36 62.06h7.76v7.76h-7.76zM124.12 62.06h7.76v7.76h-7.76zM139.64 62.06h7.76v7.76h-7.76zM170.67 62.06h7.76v7.76h-7.76zM186.18 62.06h7.76v7.76h-7.76zM193.94 62.06h7.76v7.76h-7.76zM201.70 62.06h7.76v7.76h-7.76zM217.21 62.06h7.76v7.76h-7.76zM31.03 69.82h7.76v7.76h-7.76zM77.58 69.82h7.76v7.76h-7.76zM100.85 69.82h7.76v7.76h-7.76zM108.61 69.82h7.76v7.76h-7.76zM124.12 69.82h7.76v7.76h-7.76zM139.64 69.82h7.76v7.76h-7.76zM170.67 69.82h7.76v7.76h-7.76zM217.21 69.82h7.76v7.76h-7.76zM31.03 77.58h7.76v7.76h-7.76zM38.79 77.58h7.76v7.76h-7.76zM46.55 77.58h7.76v7.76h-7.76zM54.30 77.58h7.76v7.76h-7.76zM62.06 77.58h7.76v7.76h-7.76zM69.82 77.58h7.76v7.76h-7.76zM77.58 77.58h7.76v7.76h-7.76zM93.09 77.58h7.76v7.76h-7.76zM108.61 77.58h7.76v7.76h-7.76zM124.12 77.58h7.76v7.76h-7.76zM139.64 77.58h7.76v7.76h-7.76zM155.15 77.58h7.76v7.76h-7.76zM170.67 77.58h7.76v7.76h-7.76zM178.42 77.58h7.76v7.76h-7.76zM186.18 77.58h7.76v7.76h-7.76zM193.94 77.58h7.76v7.76h-7.76zM201.70 77.58h7.76v7.76h-7.76zM209.45 77.58h7.76v7.76h-7.76zM217.21 77.58h7.76v7.76h-7.76zM93.09 85.33h7.76v7.76h-7.76zM108.61 85.33h7.76v7.76h-7.76zM116.36 85.33h7.76v7.76h-7.76zM139.64 85.33h7.76v7.76h-7.76zM155.15 85.33h7.76v7.76h-7.76zM31.03 93.09h7.76v7.76h-7.76zM77.58 93.09h7.76v7.76h-7.76zM93.09 93.09h7.76v7.76h-7.76zM100.85 93.09h7.76v7.76h-7.76zM124.12 93.09h7.76v7.76h-7.76zM131.88 93.09h7.76v7.76h-7.76zM139.64 93.09h7.76v7.76h-7.76zM147.39 93.09h7.76v7.76h-7.76zM155.15 93.09h7.76v7.76h-7.76zM162.91 93.09h7.76v7.76h-7.76zM170.67 93.09h7.76v7.76h-7.76zM193.94 93.09h7.76v7.76h-7.76zM201.70 93.09h7.76v7.76h-7.76zM209.45 93.09h7.76v7.76h-7.76zM31.03 100.85h7.76v7.76h-7.76zM38.79 100.85h7.76v7.76h-7.76zM54.30 100.85h7.76v7.76h-7.76zM62.06 100.85h7.76v7.76h-7.76zM100.85 100.85h7.76v7.76h-7.76zM116.36 100.85h7.76v7.76h-7.76zM124.12 100.85h7.76v7.76h-7.76zM147.39 100.85h7.76v7.76h-7.76zM162.91 100.85h7.76v7.76h-7.76zM178.42 100.85h7.76v7.76h-7.76zM186.18 100.85h7.76v7.76h-7.76zM193.94 100.85h7.76v7.76h-7.76zM201.70 100.85h7.76v7.76h-7.76zM209.45 100.85h7.76v7.76h-7.76zM54.30 108.61h7.76v7.76h-7.76zM69.82 108.61h7.76v7.76h-7.76zM77.58 108.61h7.76v7.76h-7.76zM93.09 108.61h7.76v7.76h-7.76zM124.12 108.61h7.76v7.76h-7.76zM131.88 108.61h7.76v7.76h-7.76zM147.39 108.61h7.76v7.76h-7.76zM155.15 108.61h7.76v7.76h-7.76zM170.67 108.61h7.76v7.76h-7.76zM178.42 108.61h7.76v7.76h-7.76zM193.94 108.61h7.76v7.76h-7.76zM209.45 108.61h7.76v7.76h-7.76zM217.21 108.61h7.76v7.76h-7.76zM31.03 116.36h7.76v7.76h-7.76zM38.79 116.36h7.76v7.76h-7.76zM46.55 116.36h7.76v7.76h-7.76zM69.82 116.36h7.76v7.76h-7.76zM85.33 116.36h7.76v7.76h-7.76zM93.09 116.36h7.76v7.76h-7.76zM116.36 116.36h7.76v7.76h-7.76zM193.94 116.36h7.76v7.76h-7.76zM217.21 116.36h7.76v7.76h-7.76zM31.03 124.12h7.76v7.76h-7.76zM69.82 124.12h7.76v7.76h-7.76zM77.58 124.12h7.76v7.76h-7.76zM100.85 124.12h7.76v7.76h-7.76zM108.61 124.12h7.76v7.76h-7.76zM124.12 124.12h7.76v7.76h-7.76zM155.15 124.12h7.76v7.76h-7.76zM170.67 124.12h7.76v7.76h-7.76zM217.21 124.12h7.76v7.76h-7.76zM31.03 131.88h7.76v7.76h-7.76zM38.79 131.88h7.76v7.76h-7.76zM46.55 131.88h7.76v7.76h-7.76zM62.06 131.88h7.76v7.76h-7.76zM69.82 131.88h7.76v7.76h-7.76zM93.09 131.88h7.76v7.76h-7.76zM108.61 131.88h7.76v7.76h-7.76zM124.12 131.88h7.76v7.76h-7.76zM147.39 131.88h7.76v7.76h-7.76zM155.15 131.88h7.76v7.76h-7.76zM178.42 131.88h7.76v7.76h-7.76zM209.45 131.88h7.76v7.76h-7.76zM31.03 139.64h7.76v7.76h-7.76zM54.30 139.64h7.76v7.76h-7.76zM69.82 139.64h7.76v7.76h-7.76zM77.58 139.64h7.76v7.76h-7.76zM85.33 139.64h7.76v7.76h-7.76zM131.88 139.64h7.76v7.76h-7.76zM139.64 139.64h7.76v7.76h-7.76zM147.39 139.64h7.76v7.76h-7.76zM155.15 139.64h7.76v7.76h-7.76zM170.67 139.64h7.76v7.76h-7.76zM178.42 139.64h7.76v7.76h-7.76zM186.18 139.64h7.76v7.76h-7.76zM193.94 139.64h7.76v7.76h-7.76zM209.45 139.64h7.76v7.76h-7.76zM217.21 139.64h7.76v7.76h-7.76zM31.03 147.39h7.76v7.76h-7.76zM46.55 147.39h7.76v7.76h-7.76zM62.06 147.39h7.76v7.76h-7.76zM69.82 147.39h7.76v7.76h-7.76zM100.85 147.39h7.76v7.76h-7.76zM116.36 147.39h7.76v7.76h-7.76zM162.91 147.39h7.76v7.76h-7.76zM178.42 147.39h7.76v7.76h-7.76zM193.94 147.39h7.76v7.76h-7.76zM201.70 147.39h7.76v7.76h-7.76zM217.21 147.39h7.76v7.76h-7.76zM31.03 155.15h7.76v7.76h-7.76zM77.58 155.15h7.76v7.76h-7.76zM85.33 155.15h7.76v7.76h-7.76zM100.85 155.15h7.76v7.76h-7.76zM116.36 155.15h7.76v7.76h-7.76zM124.12 155.15h7.76v7.76h-7.76zM131.88 155.15h7.76v7.76h-7.76zM139.64 155.15h7.76v7.76h-7.76zM147.39 155.15h7.76v7.76h-7.76zM155.15 155.15h7.76v7.76h-7.76zM162.91 155.15h7.76v7.76h-7.76zM170.67 155.15h7.76v7.76h-7.76zM178.42 155.15h7.76v7.76h-7.76zM186.18 155.15h7.76v7.76h-7.76zM201.70 155.15h7.76v7.76h-7.76zM93.09 162.91h7.76v7.76h-7.76zM116.36 162.91h7.76v7.76h-7.76zM124.12 162.91h7.76v7.76h-7.76zM155.15 162.91h7.76v7.76h-7.76zM186.18 162.91h7.76v7.76h-7.76zM31.03 170.67h7.76v7.76h-7.76zM38.79 170.67h7.76v7.76h-7.76zM46.55 170.67h7.76v7.76h-7.76zM54.30 170.67h7.76v7.76h-7.76zM62.06 170.67h7.76v7.76h-7.76zM69.82 170.67h7.76v7.76h-7.76zM77.58 170.67h7.76v7.76h-7.76zM116.36 170.67h7.76v7.76h-7.76zM124.12 170.67h7.76v7.76h-7.76zM131.88 170.67h7.76v7.76h-7.76zM155.15 170.67h7.76v7.76h-7.76zM170.67 170.67h7.76v7.76h-7.76zM186.18 170.67h7.76v7.76h-7.76zM217.21 170.67h7.76v7.76h-7.76zM31.03 178.42h7.76v7.76h-7.76zM77.58 178.42h7.76v7.76h-7.76zM124.12 178.42h7.76v7.76h-7.76zM139.64 178.42h7.76v7.76h-7.76zM147.39 178.42h7.76v7.76h-7.76zM155.15 178.42h7.76v7.76h-7.76zM186.18 178.42h7.76v7.76h-7.76zM31.03 186.18h7.76v7.76h-7.76zM46.55 186.18h7.76v7.76h-7.76zM54.30 186.18h7.76v7.76h-7.76zM62.06 186.18h7.76v7.76h-7.76zM77.58 186.18h7.76v7.76h-7.76zM100.85 186.18h7.76v7.76h-7.76zM116.36 186.18h7.76v7.76h-7.76zM124.12 186.18h7.76v7.76h-7.76zM131.88 186.18h7.76v7.76h-7.76zM147.39 186.18h7.76v7.76h-7.76zM155.15 186.18h7.76v7.76h-7.76zM162.91 186.18h7.76v7.76h-7.76zM170.67 186.18h7.76v7.76h-7.76zM178.42 186.18h7.76v7.76h-7.76zM186.18 186.18h7.76v7.76h-7.76zM201.70 186.18h7.76v7.76h-7.76zM31.03 193.94h7.76v7.76h-7.76zM46.55 193.94h7.76v7.76h-7.76zM54.30 193.94h7.76v7.76h-7.76zM62.06 193.94h7.76v7.76h-7.76zM77.58 193.94h7.76v7.76h-7.76zM100.85 193.94h7.76v7.76h-7.76zM108.61 193.94h7.76v7.76h-7.76zM116.36 193.94h7.76v7.76h-7.76zM131.88 193.94h7.76v7.76h-7.76zM139.64 193.94h7.76v7.76h-7.76zM155.15 193.94h7.76v7.76h-7.76zM162.91 193.94h7.76v7.76h-7.76zM170.67 193.94h7.76v7.76h-7.76zM209.45 193.94h7.76v7.76h-7.76zM217.21 193.94h7.76v7.76h-7.76zM31.03 201.70h7.76v7.76h-7.76zM46.55 201.70h7.76v7.76h-7.76zM54.30 201.70h7.76v7.76h-7.76zM62.06 201.70h7.76v7.76h-7.76zM77.58 201.70h7.76v7.76h-7.76zM108.61 201.70h7.76v7.76h-7.76zM131.88 201.70h7.76v7.76h-7.76zM139.64 201.70h7.76v7.76h-7.76zM193.94 201.70h7.76v7.76h-7.76zM201.70 201.70h7.76v7.76h-7.76zM217.21 201.70h7.76v7.76h-7.76zM31.03 209.45h7.76v7.76h-7.76zM77.58 209.45h7.76v7.76h-7.76zM108.61 209.45h7.76v7.76h-7.76zM116.36 209.45h7.76v7.76h-7.76zM124.12 209.45h7.76v7.76h-7.76zM155.15 209.45h7.76v7.76h-7.76zM162.91 209.45h7.76v7.76h-7.76zM178.42 209.45h7.76v7.76h-7.76zM186.18 209.45h7.76v7.76h-7.76zM217.21 209.45h7.76v7.76h-7.76zM31.03 217.21h7.76v7.76h-7.76zM38.79 217.21h7.76v7.76h-7.76zM46.55 217.21h7.76v7.76h-7.76zM54.30 217.21h7.76v7.76h-7.76zM62.06 217.21h7.76v7.76h-7.76zM69.82 217.21h7.76v7.76h-7.76zM77.58 217.21h7.76v7.76h-7.76zM93.09 217.21h7.76v7.76h-7.76zM100.85 217.21h7.76v7.76h-7.76zM108.61 217.21h7.76v7.76h-7.76zM116.36 217.21h7.76v7.76h-7.76zM155.15 217.21h7.76v7.76h-7.76zM193.94 217.21h7.76v7.76h-7.76zM217.21 217.21h7.76v7.76h-7.76z"/></svg></div>
+          <canvas class="hero-canvas" id="heroQr" width="512" height="512" role="img" aria-label="A QR code for the text in the field" hidden></canvas>
         </div>
-
-        <div class="result-empty">
-          <strong>Nothing scanned yet</strong>
-          <span>Start the camera, or drop a screenshot here. Results show up in this panel.</span>
-        </div>
-      </aside>
+      </div>
     </div>
+    <p class="hero-scroll" aria-hidden="true">Scroll</p>
   </section>
 
-  <!-- ============ CREATE ============ -->
-  <section class="view" id="view-create" role="tabpanel" aria-labelledby="tab-create" tabindex="0" hidden>
-    <div class="create-layout">
-
-      <div class="create-preview">
-        <div class="plate" id="plate">
-          <canvas id="qrCanvas" width="512" height="512" role="img" aria-label="QR code preview"></canvas>
-          <p class="plate-empty" id="emptyState">Your code appears here as you type.</p>
-        </div>
-
-        <p class="warn" id="contrastWarn" hidden></p>
-        <p class="warn is-error" id="encodeError" hidden>
-          Too much data for one QR code at this setting. Shorten the text, lower the error correction, or remove the logo.
-        </p>
-
-        <div class="dl" id="actions" hidden>
-          <button class="btn btn-primary" id="dlPng" type="button">Download PNG</button>
-          <button class="btn btn-quiet" id="dlSvg" type="button">SVG</button>
-          <button class="btn btn-quiet" id="copyBtn" type="button" aria-label="Copy image">Copy</button>
-          <div class="dl-more">
-            <button class="btn btn-quiet" id="verifyBtn" type="button">Verify code</button>
-            <button class="btn btn-quiet" id="shareBtn" type="button" aria-label="Share image" hidden>Share</button>
-          </div>
-        </div>
-
-        <p class="status" id="actionStatus" role="status" aria-live="polite"></p>
-      </div>
-
-      <div class="create-form">
-        <div class="chips" id="typeChips" role="tablist" aria-label="Content type"></div>
-        <div id="formArea"></div>
-
-        <details class="adv" id="adv">
-          <summary>Customize</summary>
-          <div class="adv-body">
-
-            <div>
-              <span class="field-label" id="eccLabel">Damage resistance</span>
-              <div class="seg-row" id="eccRow" role="group" aria-labelledby="eccLabel">
-                <button type="button" data-ecc="L" aria-pressed="false">Screen</button>
-                <button type="button" data-ecc="M" aria-pressed="true">Standard</button>
-                <button type="button" data-ecc="Q" aria-pressed="false">Sticker</button>
-                <button type="button" data-ecc="H" aria-pressed="false">Rough use</button>
-              </div>
-              <p class="hint" id="eccHint"></p>
-            </div>
-
-            <div>
-              <span class="field-label" id="sizeLabel">Image size</span>
-              <div class="seg-row" id="sizeRow" role="group" aria-labelledby="sizeLabel">
-                <button type="button" data-size="256" aria-pressed="false">256px</button>
-                <button type="button" data-size="512" aria-pressed="true">512px</button>
-                <button type="button" data-size="1024" aria-pressed="false">1024px</button>
-              </div>
-              <p class="hint" id="sizeHint"></p>
-            </div>
-
-            <div>
-              <span class="field-label">Colors</span>
-              <div class="color-row">
-                <label class="color-field">Code <input type="color" id="fgColor" value="#17150f"></label>
-                <label class="color-field">Background <input type="color" id="bgColor" value="#ffffff"></label>
-                <button class="iconbtn" id="swapColors" type="button" aria-label="Swap code and background colors">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <span class="field-label">Center logo</span>
-              <div class="logo-row">
-                <label class="btn btn-quiet" for="logoInput">
-                  Choose image
-                  <input type="file" id="logoInput" accept="image/*" class="sr-only">
-                </label>
-                <span class="logo-name" id="logoName"></span>
-                <button class="linkbtn" id="logoClear" type="button" hidden>Remove</button>
-              </div>
-              <p class="hint">Error correction switches to High automatically so the code still scans.</p>
-            </div>
-
-          </div>
-        </details>
+  <!-- ============ INTRO ============ -->
+  <section class="intro" id="how" aria-labelledby="introTitle">
+    <div class="wrap intro-inner">
+      <h2 id="introTitle">The whole app,<br>on one device</h2>
+      <div class="intro-body">
+        <p class="intro-statement">Seven code types, a camera that reads them, and a generator that draws them. Everything runs in this tab, and nothing is sent anywhere.</p>
+        <ul class="type-row" aria-label="What you can make">
+          <li>Text</li>
+          <li>Wi-Fi</li>
+          <li>Contact</li>
+          <li>Email</li>
+          <li>Phone</li>
+          <li>Message</li>
+          <li>Location</li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- ============ RECENT ============ -->
-  <section class="view" id="view-recent" role="tabpanel" aria-labelledby="tab-recent" tabindex="0" hidden>
-    <div class="recent-head">
-      <div>
-        <h1 class="view-title">Recent</h1>
-        <p class="view-sub" style="margin-bottom:0">Scanned codes and codes you made. Kept on this device only.</p>
-      </div>
-      <div class="recent-filters" id="recentFilter" role="group" aria-label="Filter">
-        <button class="chip" type="button" data-filter="all" aria-selected="true">All</button>
-        <button class="chip" type="button" data-filter="scan" aria-selected="false">Scanned</button>
-        <button class="chip" type="button" data-filter="create" aria-selected="false">Created</button>
+  <!-- ============ SCENE: SCAN ============ -->
+  <section class="scene scene-scan" data-scene="scan" id="scan" aria-labelledby="scanTitle" style="--hold:3">
+    <div class="stage">
+      <div class="stage-inner wrap">
+        <div class="scene-head">
+          <h2 id="scanTitle">Scan a code</h2>
+          <p class="scene-sub">The camera reads it here. Nothing is uploaded.</p>
+        </div>
+
+        <div class="scan-stage">
+          <div class="scan-frame">
+            <div class="scan-plate">
+              <canvas id="scanQr" width="512" height="512" role="img" aria-label="A QR code resolving as it is scanned"></canvas>
+            </div>
+            <div class="scan-reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="scan-beam" aria-hidden="true"></div>
+          </div>
+
+          <div class="scan-result" data-ui>
+            <div class="scan-result-head">
+              <span class="tag">Link</span>
+              <span class="scan-result-kind">Read in 0.2 s</span>
+            </div>
+            <p class="scan-result-title">qrcodeit.surge.sh</p>
+            <p class="scan-result-sub">Opens in your browser</p>
+            <div class="scan-result-actions">
+              <a class="btn btn-primary" href="https://qrcodeit.surge.sh/app.html">Open link</a>
+              <button class="btn btn-quiet" type="button" id="scanCopy">Copy text</button>
+              <button class="btn btn-quiet" type="button" id="scanNext">Scan next</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene-cues">
+          <p class="cue">Point the camera at a code.</p>
+          <p class="cue">The decoder reads the modules here, not on a server.</p>
+          <p class="cue">The result opens below. Open the link, copy the text, or scan the next one.</p>
+        </div>
       </div>
     </div>
-    <div class="recent-list" id="recentList"></div>
+  </section>
+
+  <!-- ============ PROOF ============ -->
+  <section class="proof" id="proof" aria-labelledby="proofTitle">
+    <div class="wrap">
+      <div class="proof-board">
+        <div class="proof-lead">
+          <h2 id="proofTitle">Nothing leaves</h2>
+          <p>No account, no upload, no network while it works.</p>
+        </div>
+        <div class="proof-tile">
+          <span class="proof-figure">0</span>
+          <span class="proof-label">network calls while you scan</span>
+        </div>
+        <div class="proof-tile">
+          <span class="proof-figure">0</span>
+          <span class="proof-label">accounts to make</span>
+        </div>
+        <div class="proof-tile">
+          <span class="proof-figure">0</span>
+          <span class="proof-label">trackers or third-party scripts</span>
+        </div>
+        <div class="proof-tile">
+          <span class="proof-figure">7</span>
+          <span class="proof-label">code types, from text to location</span>
+        </div>
+        <div class="proof-tile">
+          <span class="proof-figure">3.4 MB</span>
+          <span class="proof-label">the signed Android build</span>
+        </div>
+        <div class="proof-tile">
+          <span class="proof-figure">3</span>
+          <span class="proof-label">ways to run it: tab, home screen, APK</span>
+        </div>
+        <div class="proof-tile">
+          <span class="proof-figure">4</span>
+          <span class="proof-label">error-correction levels</span>
+        </div>
+        <div class="proof-tile">
+          <span class="proof-figure">100%</span>
+          <span class="proof-label">of the work happens on this device</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE: MAKE ============ -->
+  <section class="scene scene-make" data-scene="make" id="make" aria-labelledby="makeTitle" style="--hold:2.4">
+    <div class="stage">
+      <div class="stage-inner wrap">
+        <div class="scene-head">
+          <h2 id="makeTitle">Make a code</h2>
+          <p class="scene-sub">Pick a type, type once, and it draws.</p>
+        </div>
+
+        <div class="make-card" data-ui>
+          <div class="make-chips" role="group" aria-label="Code type">
+            <button class="make-chip" type="button" data-type="text" aria-pressed="true" style="--i:0">Text</button>
+            <button class="make-chip" type="button" data-type="wifi" aria-pressed="false" style="--i:1">Wi-Fi</button>
+            <button class="make-chip" type="button" data-type="contact" aria-pressed="false" style="--i:2">Contact</button>
+            <button class="make-chip" type="button" data-type="email" aria-pressed="false" style="--i:3">Email</button>
+            <button class="make-chip" type="button" data-type="phone" aria-pressed="false" style="--i:4">Phone</button>
+            <button class="make-chip" type="button" data-type="sms" aria-pressed="false" style="--i:5">Message</button>
+            <button class="make-chip" type="button" data-type="geo" aria-pressed="false" style="--i:6">Location</button>
+          </div>
+
+          <div class="make-body">
+            <div class="make-field">
+              <label class="make-label" for="makeText">What the code should hold</label>
+              <input id="makeText" type="text" value="https://qrcodeit.surge.sh/" spellcheck="false" autocomplete="off">
+              <p class="make-hint" id="makeHint">A link or any line of text.</p>
+            </div>
+            <div class="make-plate">
+              <canvas id="makeQr" width="512" height="512" role="img" aria-label="The code you are making"></canvas>
+            </div>
+          </div>
+
+          <div class="make-dl">
+            <button class="btn btn-primary" type="button" id="makePng">Download PNG</button>
+            <button class="btn btn-quiet" type="button" id="makeSvg">SVG</button>
+            <button class="btn btn-quiet" type="button" id="makeCopy">Copy</button>
+          </div>
+        </div>
+
+        <div class="scene-cues">
+          <p class="cue">Choose what the code should hold.</p>
+          <p class="cue">Type. The code redraws as you go.</p>
+          <p class="cue">Download a PNG or an SVG. It stays yours.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="stats" id="stats" aria-labelledby="statsTitle">
+    <div class="wrap stats-inner">
+      <h2 id="statsTitle">How much damage<br>can it take?</h2>
+
+      <div class="stats-control" data-ui>
+        <span class="stats-control-label" id="eccLabel">Damage resistance</span>
+        <div class="stats-seg" id="eccRow" role="group" aria-labelledby="eccLabel">
+          <button type="button" data-ecc="L" aria-pressed="false">Screen</button>
+          <button type="button" data-ecc="M" aria-pressed="true">Standard</button>
+          <button type="button" data-ecc="Q" aria-pressed="false">Sticker</button>
+          <button type="button" data-ecc="H" aria-pressed="false">Rough use</button>
+        </div>
+      </div>
+
+      <div class="stats-result">
+        <p class="stats-figure"><span id="eccFigure">15</span><span class="stats-unit">%</span></p>
+        <p class="stats-note" id="eccNote">of the code can be missing and it still reads.</p>
+      </div>
+
+      <div class="stats-art">
+        <canvas id="eccQr" width="360" height="360" role="img" aria-label="A code with part of its modules knocked out"></canvas>
+      </div>
+
+      <p class="stats-explain" id="eccExplain">Error correction stores recovery data inside the code. At Standard, about 15% of the modules can be damaged before a scanner gives up.</p>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="cta" id="get" aria-labelledby="ctaTitle">
+    <div class="wrap cta-inner">
+      <div class="cta-copy">
+        <h2 id="ctaTitle">Open it<br>and scan.</h2>
+        <p>It loads in a tab, installs to your home screen, or runs as a signed Android app. Nothing to sign up for, and it keeps working with the Wi-Fi off.</p>
+        <div class="cta-actions">
+          <a class="btn btn-ink" href="app.html">Open the app</a>
+          <a class="btn btn-ink-quiet" href="downloads/qr-offline-1.0.apk" download>Download the APK</a>
+        </div>
+      </div>
+
+      <div class="cta-art" data-ui>
+        <div class="cta-viewport">
+          <div class="cta-vp-empty">
+            <p class="cta-vp-title">Point your camera at a code</p>
+            <p class="cta-vp-sub">or use a photo you already have</p>
+          </div>
+          <div class="cta-reticle" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <a class="btn btn-ink cta-vp-btn" href="app.html">Start camera</a>
+        <p class="cta-vp-note">The camera feed never leaves the device.</p>
+      </div>
+    </div>
   </section>
 
 </main>
 
-<!-- ============ RESULT SCRIM (mobile) ============ -->
-<div class="scrim" id="scrim" data-show="false" hidden></div>
+<!-- ============ FOOTER ============ -->
+<footer class="site-foot" aria-labelledby="footTitle">
+  <div class="wrap">
+    <svg class="foot-mark" viewBox="0 0 700 700" aria-hidden="true" focusable="false">
+      <rect x="0" y="0" width="700" height="700" fill="#17150f"/>
+      <rect x="100" y="100" width="500" height="500" fill="#f6f3ec"/>
+      <rect x="200" y="200" width="300" height="300" fill="#ff5a1f"/>
+    </svg>
 
-<!-- ============ SETTINGS ============ -->
-<div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" data-open="false">
-  <div class="sheet-head">
-    <h2 id="settingsTitle">Settings</h2>
-    <button class="iconbtn" id="settingsClose" type="button" aria-label="Close settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-  </div>
-
-  <div class="sheet-body">
-    <fieldset class="seg-field">
-      <legend>Appearance</legend>
-      <div class="seg" id="themeSeg" role="radiogroup" aria-label="Appearance">
-        <button type="button" role="radio" data-theme="system" aria-checked="true">System</button>
-        <button type="button" role="radio" data-theme="light" aria-checked="false">Light</button>
-        <button type="button" role="radio" data-theme="dark" aria-checked="false">Dark</button>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <h2 id="footTitle">QR<span class="brand-slash">/</span>Offline</h2>
+        <p>A scanner and a generator that run on your device. Built by <a href="https://github.com/rudra-th" target="_blank" rel="noopener noreferrer">Rudra</a>.</p>
       </div>
-    </fieldset>
-
-    <fieldset class="seg-field">
-      <legend>Motion</legend>
-      <div class="seg" id="motionSeg" role="radiogroup" aria-label="Motion">
-        <button type="button" role="radio" data-motion="system" aria-checked="true">System</button>
-        <button type="button" role="radio" data-motion="reduced" aria-checked="false">Reduced</button>
+      <nav class="foot-col" aria-label="The app">
+        <p class="foot-head">The app</p>
+        <a href="app.html">Open in a tab</a>
+        <a href="downloads/qr-offline-1.0.apk" download>Download the APK</a>
+        <a href="https://github.com/rudra-th/qr-generator" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </nav>
+      <nav class="foot-col" aria-label="The extension">
+        <p class="foot-head">The extension</p>
+        <a href="https://github.com/rudra-th/qr-generator/tree/main/extension" target="_blank" rel="noopener noreferrer">Chrome extension</a>
+        <a href="https://github.com/rudra-th/qr-generator/blob/main/extension/README.md" target="_blank" rel="noopener noreferrer">How to install it</a>
+      </nav>
+      <div class="foot-col">
+        <p class="foot-head">Small print</p>
+        <a href="https://github.com/rudra-th/qr-generator/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT licence</a>
+        <span>No analytics, no cookies, no third-party scripts.</span>
       </div>
-    </fieldset>
-
-    <fieldset class="seg-field">
-      <legend>Search engine</legend>
-      <div class="seg" id="engineSeg" role="radiogroup" aria-label="Search engine">
-        <button type="button" role="radio" data-engine="ddg" aria-checked="true">DuckDuckGo</button>
-        <button type="button" role="radio" data-engine="google" aria-checked="false">Google</button>
-        <button type="button" role="radio" data-engine="bing" aria-checked="false">Bing</button>
-      </div>
-      <p class="setting-sub">Used by <b>Search the web</b>. Searching leaves this device and sends the text to the engine.</p>
-    </fieldset>
-
-    <fieldset class="seg-field">
-      <legend>Scanning</legend>
-
-      <div class="switch-row">
-        <div>
-          <p class="setting-title">Auto open</p>
-          <p class="setting-sub">Open a scanned link or app link straight away, without a tap.</p>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="autoOpen" role="switch" aria-label="Auto open">
-          <span class="switch-track" aria-hidden="true"></span>
-        </label>
-      </div>
-
-      <div class="switch-row">
-        <div>
-          <p class="setting-title">Start camera on open</p>
-          <p class="setting-sub">Ask for the camera as soon as the app opens.</p>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="autoCamera" role="switch" aria-label="Start camera on open">
-          <span class="switch-track" aria-hidden="true"></span>
-        </label>
-      </div>
-
-      <p class="setting-sub">Auto open runs only while this tab is visible, and never twice for the same code within 30 seconds. Wi-Fi, contacts and messages always wait for a tap.</p>
-    </fieldset>
-
-    <div class="setting-row">
-      <div>
-        <p class="setting-title">History</p>
-        <p class="setting-sub" id="histCount">Nothing saved</p>
-      </div>
-      <button class="btn btn-danger-quiet" id="clearHistBtn" type="button">Clear</button>
     </div>
 
-    <div class="setting-row" id="androidDownload">
-      <div>
-        <p class="setting-title">Android app</p>
-        <p class="setting-sub">Android only. Version 1.0, signed. The same app bundled for offline use — sideload it, no store needed.</p>
-      </div>
-      <a class="btn btn-quiet" href="downloads/qr-offline-1.0.apk" download>Download APK</a>
-    </div>
-
-    <div class="about">
-      <p><b>QR / Offline</b> — scanning and generating happen in this tab. Nothing is uploaded.</p>
-      <p class="micro">Wi-Fi passwords are never written to history. No accounts, no analytics, no third-party scripts. The only way out is a link you press — <b>Open link</b>, <b>Open in app</b> or <b>Search the web</b> — unless you turn on <b>Auto open</b>.</p>
-      <p class="micro"><a href="https://github.com/rudra-th/qr-generator" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
+    <div class="foot-end">
+      <p>© 2026 Rudra. QR / Offline is free and open source.</p>
+      <a class="btn btn-quiet foot-top" href="#top">Back to the top</a>
     </div>
   </div>
-</div>
+</footer>
 
-<div class="scrim" id="settingsScrim" data-show="false" hidden></div>
-
-<div class="toast" id="toast" data-show="false" role="status" aria-live="polite"></div>
-<div class="sr-only" id="announce" aria-live="assertive"></div>
-
-<script src="jsqr.js"></script>
 <script src="js/qr.js"></script>
-<script src="js/store.js"></script>
-<script src="js/scanner.js"></script>
-<script src="js/native.js"></script>
-<script src="js/app.js"></script>
+<script src="landing.js"></script>
 </body>
 </html>

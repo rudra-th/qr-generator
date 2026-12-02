@@ -4,7 +4,7 @@
   "description": "Scan and make QR codes on your device. No accounts, no tracking, no network needed.",
   "lang": "en",
   "dir": "ltr",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "minimal-ui",
   "background_color": "#f6f3ec",

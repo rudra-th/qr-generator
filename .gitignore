@@ -1,6 +1,9 @@
 # Surge writes this on every deploy; the domain mapping lives server-side.
 CNAME
 
+# Design-tool working files (regenerable; the spec lives in docs/)
+.taste-skill/
+
 # OS junk
 .DS_Store
 Thumbs.db

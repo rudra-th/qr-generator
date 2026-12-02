@@ -8,13 +8,18 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_VERSION = 'v16';
+var CACHE_VERSION = 'v17';
 var CACHE_PREFIX = 'qr-offline-';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 var PRECACHE = [
   './',
   './index.html',
+  /* landing:start — removed from the copy that ships inside the APK */
+  './app.html',
+  './landing.css',
+  './landing.js',
+  /* landing:end */
   './style.css',
   './manifest.webmanifest',
   './js/app.js',
@@ -75,11 +80,17 @@ self.addEventListener('message', function (event) {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-/* The app shell, from cache. Used whenever the network cannot answer. */
-function cachedShell() {
-  return caches.match('./index.html', { ignoreSearch: true }).then(function (hit) {
-    return hit || caches.match('./');
-  });
+/* The shell that was asked for, from cache. A navigation to /app.html must not
+   answer with the landing page, and the landing page must not answer with the
+   app. When the requested page was never cached, index.html is the fallback. */
+function cachedShell(request) {
+  return caches.match(request, { ignoreSearch: true })
+    .then(function (hit) {
+      return hit || caches.match('./index.html', { ignoreSearch: true });
+    })
+    .then(function (hit) {
+      return hit || caches.match('./');
+    });
 }
 
 /* Markup and code change together on every deploy. Serving them cache-first
@@ -131,9 +142,11 @@ self.addEventListener('fetch', function (event) {
             });
             return response;
           }
-          return cachedShell();
+          return cachedShell(request);
         })
-        .catch(cachedShell)
+        .catch(function () {
+          return cachedShell(request);
+        })
     );
     return;
   }

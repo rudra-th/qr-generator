@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f3ec" id="themeColor">
+<title>QR / Offline — scan and make QR codes on your device</title>
+<meta name="description" content="Scan and generate QR codes entirely on your device. No accounts, no tracking, no CDN. Close your Wi-Fi and it still works.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2317150f'/%3E%3Cpath d='M7 11V8.5A1.5 1.5 0 0 1 8.5 7H11' stroke='%23ff5a1f' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M13 7h2.5A1.5 1.5 0 0 1 17 8.5V11' stroke='%23f6f3ec' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M17 13v2.5a1.5 1.5 0 0 1-1.5 1.5H13' stroke='%23f6f3ec' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M11 17H8.5A1.5 1.5 0 0 1 7 15.5V13' stroke='%23f6f3ec' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+(function () {
+  try {
+    var s = JSON.parse(localStorage.getItem('qr_settings_v1') || '{}');
+    var t = s.theme || localStorage.getItem('qr_theme_v1') || 'system';
+    var dark = t === 'dark' || (t === 'system' &&
+      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    if (s.motion === 'reduced') document.documentElement.setAttribute('data-motion', 'reduced');
+    var m = document.getElementById('themeColor');
+    if (m) m.setAttribute('content', dark ? '#121110' : '#f6f3ec');
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="#" data-view="scan">
+    <svg class="mark" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+      <path class="sig" d="M4 9.5V6a2 2 0 0 1 2-2h3.5"/>
+      <path class="ink" d="M14.5 4H18a2 2 0 0 1 2 2v3.5"/>
+      <path class="ink" d="M20 14.5V18a2 2 0 0 1-2 2h-3.5"/>
+      <path class="ink" d="M9.5 20H6a2 2 0 0 1-2-2v-3.5"/>
+      <rect class="core" x="9.5" y="9.5" width="5" height="5" rx="1"/>
+    </svg>
+    <span class="brand-name">QR<span class="brand-sep">/</span>Offline</span>
+  </a>
+
+  <div class="topbar-actions">
+    <button class="iconbtn" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Mode">
+  <div class="tablist" role="tablist">
+    <button class="tab" id="tab-scan" type="button" role="tab" aria-controls="view-scan" aria-selected="true" data-view="scan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9V6a2 2 0 0 1 2-2h3"/><path d="M15 4h3a2 2 0 0 1 2 2v3"/>
+        <path d="M20 15v3a2 2 0 0 1-2 2h-3"/><path d="M9 20H6a2 2 0 0 1-2-2v-3"/>
+        <path d="M4 12h16" opacity=".55"/>
+      </svg>
+      <span>Scan</span>
+    </button>
+    <button class="tab" id="tab-create" type="button" role="tab" aria-controls="view-create" aria-selected="false" tabindex="-1" data-view="create">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>
+      </svg>
+      <span>Create</span>
+    </button>
+    <button class="tab" id="tab-recent" type="button" role="tab" aria-controls="view-recent" aria-selected="false" tabindex="-1" data-view="recent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/>
+      </svg>
+      <span>Recent</span>
+    </button>
+  </div>
+</nav>
+
+<main id="main">
+
+  <!-- ============ SCAN ============ -->
+  <section class="view" id="view-scan" role="tabpanel" aria-labelledby="tab-scan" tabindex="0">
+    <div class="scan-layout">
+      <div class="scan-col">
+
+        <div class="viewport" id="viewport" data-state="idle">
+          <video id="video" playsinline muted autoplay aria-label="Camera preview"></video>
+          <div class="vp-empty" id="vpEmpty">
+            <p class="vp-title">Point your camera at a code</p>
+            <p class="vp-sub">or use a photo you already have</p>
+          </div>
+          <div class="reticle" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div class="vp-status" id="vpStatus" role="status"></div>
+        </div>
+
+        <div class="scan-actions" id="scanActions">
+          <button class="btn btn-primary" id="startBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9V6a2 2 0 0 1 2-2h3"/><path d="M15 4h3a2 2 0 0 1 2 2v3"/>
+              <path d="M20 15v3a2 2 0 0 1-2 2h-3"/><path d="M9 20H6a2 2 0 0 1-2-2v-3"/>
+            </svg>
+            <span id="startLabel">Start camera</span>
+          </button>
+          <div class="scan-secondary">
+            <label class="btn btn-quiet" for="scanCamera">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.2-1.8h5.2L15.8 6h1.7A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/>
+                <circle cx="12" cy="12.5" r="3.2"/>
+              </svg>
+              Take photo
+            </label>
+            <input type="file" id="scanCamera" accept="image/*" capture="environment" class="sr-only">
+            <label class="btn btn-quiet" for="scanFile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/>
+                <path d="M4 17l4.5-4.5a2 2 0 0 1 2.8 0L20 20"/>
+              </svg>
+              Choose image
+            </label>
+            <input type="file" id="scanFile" accept="image/*" class="sr-only">
+            <button class="btn btn-quiet" id="pasteBtn" type="button" hidden>Paste</button>
+          </div>
+        </div>
+
+        <div class="scan-live" id="liveActions" hidden>
+          <button class="iconbtn" id="torchBtn" type="button" aria-pressed="false" aria-label="Turn flashlight on" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3h8v3l-2.5 3.5V21h-3V9.5L8 6z"/><path d="M8 6h8"/>
+            </svg>
+          </button>
+          <button class="iconbtn" id="flipBtn" type="button" aria-label="Switch camera" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 12a8 8 0 0 1-13.7 5.7L4 15"/><path d="M4 12a8 8 0 0 1 13.7-5.7L20 9"/>
+              <path d="M4 20v-5h5"/><path d="M20 4v5h-5"/>
+            </svg>
+          </button>
+          <button class="btn btn-quiet" id="stopBtn" type="button">Stop</button>
+        </div>
+
+        <p class="micro" id="scanNote">
+          The camera feed never leaves this device. Photos you upload are decoded in the page and never sent anywhere.
+        </p>
+      </div>
+
+      <aside class="result" id="result" data-open="false" aria-labelledby="resultTitle">
+        <div class="result-live" id="resultLive">
+          <div class="result-head">
+            <span class="chip-tag" id="resultKind">Code</span>
+            <button class="iconbtn result-close" id="resultClose" type="button" aria-label="Close result">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <h2 class="result-title" id="resultTitle" tabindex="-1"></h2>
+          <p class="result-sub" id="resultSub"></p>
+          <p class="result-warn" id="resultWarn" hidden></p>
+          <pre class="result-body" id="resultBody"></pre>
+          <div class="result-actions" id="resultActions"></div>
+          <div class="result-foot">
+            <button class="btn btn-quiet" id="resultCopy" type="button">Copy text</button>
+            <button class="btn btn-quiet" id="resultAgain" type="button">Scan next</button>
+          </div>
+        </div>
+
+        <div class="result-empty">
+          <strong>Nothing scanned yet</strong>
+          <span>Start the camera, or drop a screenshot here. Results show up in this panel.</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ CREATE ============ -->
+  <section class="view" id="view-create" role="tabpanel" aria-labelledby="tab-create" tabindex="0" hidden>
+    <div class="create-layout">
+
+      <div class="create-preview">
+        <div class="plate" id="plate">
+          <canvas id="qrCanvas" width="512" height="512" role="img" aria-label="QR code preview"></canvas>
+          <p class="plate-empty" id="emptyState">Your code appears here as you type.</p>
+        </div>
+
+        <p class="warn" id="contrastWarn" hidden></p>
+        <p class="warn is-error" id="encodeError" hidden>
+          Too much data for one QR code at this setting. Shorten the text, lower the error correction, or remove the logo.
+        </p>
+
+        <div class="dl" id="actions" hidden>
+          <button class="btn btn-primary" id="dlPng" type="button">Download PNG</button>
+          <button class="btn btn-quiet" id="dlSvg" type="button">SVG</button>
+          <button class="btn btn-quiet" id="copyBtn" type="button" aria-label="Copy image">Copy</button>
+          <div class="dl-more">
+            <button class="btn btn-quiet" id="verifyBtn" type="button">Verify code</button>
+            <button class="btn btn-quiet" id="shareBtn" type="button" aria-label="Share image" hidden>Share</button>
+          </div>
+        </div>
+
+        <p class="status" id="actionStatus" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="create-form">
+        <div class="chips" id="typeChips" role="tablist" aria-label="Content type"></div>
+        <div id="formArea"></div>
+
+        <details class="adv" id="adv">
+          <summary>Customize</summary>
+          <div class="adv-body">
+
+            <div>
+              <span class="field-label" id="eccLabel">Damage resistance</span>
+              <div class="seg-row" id="eccRow" role="group" aria-labelledby="eccLabel">
+                <button type="button" data-ecc="L" aria-pressed="false">Screen</button>
+                <button type="button" data-ecc="M" aria-pressed="true">Standard</button>
+                <button type="button" data-ecc="Q" aria-pressed="false">Sticker</button>
+                <button type="button" data-ecc="H" aria-pressed="false">Rough use</button>
+              </div>
+              <p class="hint" id="eccHint"></p>
+            </div>
+
+            <div>
+              <span class="field-label" id="sizeLabel">Image size</span>
+              <div class="seg-row" id="sizeRow" role="group" aria-labelledby="sizeLabel">
+                <button type="button" data-size="256" aria-pressed="false">256px</button>
+                <button type="button" data-size="512" aria-pressed="true">512px</button>
+                <button type="button" data-size="1024" aria-pressed="false">1024px</button>
+              </div>
+              <p class="hint" id="sizeHint"></p>
+            </div>
+
+            <div>
+              <span class="field-label">Colors</span>
+              <div class="color-row">
+                <label class="color-field">Code <input type="color" id="fgColor" value="#17150f"></label>
+                <label class="color-field">Background <input type="color" id="bgColor" value="#ffffff"></label>
+                <button class="iconbtn" id="swapColors" type="button" aria-label="Swap code and background colors">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <span class="field-label">Center logo</span>
+              <div class="logo-row">
+                <label class="btn btn-quiet" for="logoInput">
+                  Choose image
+                  <input type="file" id="logoInput" accept="image/*" class="sr-only">
+                </label>
+                <span class="logo-name" id="logoName"></span>
+                <button class="linkbtn" id="logoClear" type="button" hidden>Remove</button>
+              </div>
+              <p class="hint">Error correction switches to High automatically so the code still scans.</p>
+            </div>
+
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RECENT ============ -->
+  <section class="view" id="view-recent" role="tabpanel" aria-labelledby="tab-recent" tabindex="0" hidden>
+    <div class="recent-head">
+      <div>
+        <h1 class="view-title">Recent</h1>
+        <p class="view-sub" style="margin-bottom:0">Scanned codes and codes you made. Kept on this device only.</p>
+      </div>
+      <div class="recent-filters" id="recentFilter" role="group" aria-label="Filter">
+        <button class="chip" type="button" data-filter="all" aria-selected="true">All</button>
+        <button class="chip" type="button" data-filter="scan" aria-selected="false">Scanned</button>
+        <button class="chip" type="button" data-filter="create" aria-selected="false">Created</button>
+      </div>
+    </div>
+    <div class="recent-list" id="recentList"></div>
+  </section>
+
+</main>
+
+<!-- ============ RESULT SCRIM (mobile) ============ -->
+<div class="scrim" id="scrim" data-show="false" hidden></div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" data-open="false">
+  <div class="sheet-head">
+    <h2 id="settingsTitle">Settings</h2>
+    <button class="iconbtn" id="settingsClose" type="button" aria-label="Close settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="sheet-body">
+    <fieldset class="seg-field">
+      <legend>Appearance</legend>
+      <div class="seg" id="themeSeg" role="radiogroup" aria-label="Appearance">
+        <button type="button" role="radio" data-theme="system" aria-checked="true">System</button>
+        <button type="button" role="radio" data-theme="light" aria-checked="false">Light</button>
+        <button type="button" role="radio" data-theme="dark" aria-checked="false">Dark</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="seg-field">
+      <legend>Motion</legend>
+      <div class="seg" id="motionSeg" role="radiogroup" aria-label="Motion">
+        <button type="button" role="radio" data-motion="system" aria-checked="true">System</button>
+        <button type="button" role="radio" data-motion="reduced" aria-checked="false">Reduced</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="seg-field">
+      <legend>Search engine</legend>
+      <div class="seg" id="engineSeg" role="radiogroup" aria-label="Search engine">
+        <button type="button" role="radio" data-engine="ddg" aria-checked="true">DuckDuckGo</button>
+        <button type="button" role="radio" data-engine="google" aria-checked="false">Google</button>
+        <button type="button" role="radio" data-engine="bing" aria-checked="false">Bing</button>
+      </div>
+      <p class="setting-sub">Used by <b>Search the web</b>. Searching leaves this device and sends the text to the engine.</p>
+    </fieldset>
+
+    <fieldset class="seg-field">
+      <legend>Scanning</legend>
+
+      <div class="switch-row">
+        <div>
+          <p class="setting-title">Auto open</p>
+          <p class="setting-sub">Open a scanned link or app link straight away, without a tap.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoOpen" role="switch" aria-label="Auto open">
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <p class="setting-title">Start camera on open</p>
+          <p class="setting-sub">Ask for the camera as soon as the app opens.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoCamera" role="switch" aria-label="Start camera on open">
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <p class="setting-sub">Auto open runs only while this tab is visible, and never twice for the same code within 30 seconds. Wi-Fi, contacts and messages always wait for a tap.</p>
+    </fieldset>
+
+    <div class="setting-row">
+      <div>
+        <p class="setting-title">History</p>
+        <p class="setting-sub" id="histCount">Nothing saved</p>
+      </div>
+      <button class="btn btn-danger-quiet" id="clearHistBtn" type="button">Clear</button>
+    </div>
+
+    <div class="setting-row" id="androidDownload">
+      <div>
+        <p class="setting-title">Android app</p>
+        <p class="setting-sub">Android only. Version 1.0, signed. The same app bundled for offline use — sideload it, no store needed.</p>
+      </div>
+      <a class="btn btn-quiet" href="downloads/qr-offline-1.0.apk" download>Download APK</a>
+    </div>
+
+    <div class="about">
+      <p><b>QR / Offline</b> — scanning and generating happen in this tab. Nothing is uploaded.</p>
+      <p class="micro">Wi-Fi passwords are never written to history. No accounts, no analytics, no third-party scripts. The only way out is a link you press — <b>Open link</b>, <b>Open in app</b> or <b>Search the web</b> — unless you turn on <b>Auto open</b>.</p>
+      <p class="micro"><a href="https://github.com/rudra-th/qr-generator" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="settingsScrim" data-show="false" hidden></div>
+
+<div class="toast" id="toast" data-show="false" role="status" aria-live="polite"></div>
+<div class="sr-only" id="announce" aria-live="assertive"></div>
+
+<script src="jsqr.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/store.js"></script>
+<script src="js/scanner.js"></script>
+<script src="js/native.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
