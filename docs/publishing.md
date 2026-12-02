@@ -12,6 +12,15 @@ Privacy policy: <https://qrcodeit.surge.sh/privacy.html>
 Listing copy lives in [`store-listing.md`](store-listing.md). Fastlane metadata
 for the FOSS Android stores is in [`../fastlane/metadata/android/en-US/`](../fastlane/metadata/android/en-US/).
 
+## Where this stands
+
+- No store accounts exist yet. The account table below is the first task.
+- The Orion entry is ready; it will be submitted by hand from
+  [`store/orion-issue.md`](store/orion-issue.md).
+- The APK's Wi-Fi, contact and paste flows are implemented and compiled, but
+  have **not** been verified on a physical phone. No listing here claims they
+  have.
+
 ---
 
 ## Before any store
@@ -25,6 +34,38 @@ for the FOSS Android stores is in [`../fastlane/metadata/android/en-US/`](../fas
 | Whether to use a personal or organisation Play account | Personal accounts need 12 testers for 14 days; organisation accounts need identity documents | **needed** |
 | A feature graphic (1024 × 500) | Play, Samsung, Amazon | to make |
 | Chrome screenshots (1280 × 800) and a 440 × 280 tile | Chrome Web Store | to make |
+
+### Accounts to create
+
+Nothing here exists yet. Create them in this order; the first three cost nothing
+and unblock the first four listings.
+
+| Account | Needed for | Cost | What you need |
+|---|---|---|---|
+| [Codeberg](https://codeberg.org/user/sign_up) | IzzyOnDroid issue | free | email, username |
+| [Microsoft Partner Center](https://partner.microsoft.com/dashboard/microsoftedge) | Edge Add-ons | free | Microsoft account, developer profile |
+| [Google account + Chrome Web Store](https://chrome.google.com/webstore/devconsole) | Chrome extension | one-time fee, ~US$5 | Google account with 2-step verification, developer email |
+| [Google Play Console](https://play.google.com/console) | Google Play | US$25 one-time | Google account, 18+, ID verification |
+| [Samsung Seller](https://seller.samsungapps.com) | Galaxy Store | free | Samsung account, seller profile |
+| [Amazon Developer](https://developer.amazon.com/apps-and-games) | Amazon Appstore | free | Amazon account |
+| [GitLab](https://gitlab.com/users/sign_up) | F-Droid merge request | free | email |
+| [Mozilla Add-ons](https://addons.mozilla.org/developers/) | Firefox AMO | free | Mozilla account |
+
+Orion needs no account: an issue on GitHub is enough.
+
+### Listing assets still missing
+
+The stores that need them will not accept a listing without these. They can be
+made once, from the current UI, and reused everywhere:
+
+1. **Feature graphic, 1024 × 500** — paper ground, the wordmark, the line
+   "Scan and make QR codes offline", one real code. No device mockups.
+2. **Chrome screenshots, 1280 × 800** — the popup on Create (This page) and on
+   Scan with highlights, on a neutral page.
+3. **Chrome small promo tile, 440 × 280** — the wordmark and the tagline.
+
+Keep the palette (`#f6f3ec`, `#17150f`, `#ff5a1f`) and the square corners; the
+store graphics are the only place the product is seen before install.
 
 ### Release hygiene, every time
 
@@ -103,59 +144,15 @@ recommends.
 
 ### The reliable route (no phone needed)
 
-Open an issue at <https://github.com/RookieEnough/Orion-Data/issues/new> with:
+The title and body are ready to paste in
+[`store/orion-issue.md`](store/orion-issue.md): open
+<https://github.com/RookieEnough/Orion-Data/issues/new>, paste, send.
 
-**Title:** `New app: QR / Offline (com.rudra.qroffline)`
-
-**Body:**
-
-```text
-App: QR / Offline
-Package: com.rudra.qroffline
-Repo: https://github.com/rudra-th/qr-generator
-Licence: MIT
-Category: Utility
-Platform: Android
-Latest release: https://github.com/rudra-th/qr-generator/releases/tag/v1.1.0
-APK asset: qr-offline-1.1.apk
-Icon: https://raw.githubusercontent.com/rudra-th/qr-generator/main/icons/icon-512.png
-Privacy: https://qrcodeit.surge.sh/privacy.html
-
-Offline QR scanner and generator. No account, no analytics, no ads, no network
-requests at runtime. Scans QR plus common 1D barcodes; makes links, Wi-Fi,
-vCard, email, phone, SMS and geo codes. Wi-Fi results can be added through
-Android's own add-network screen and contacts open the importer.
-
-Catalogue entry:
-
-{
-  "id": "qr-offline",
-  "name": "QR / Offline",
-  "description": "An offline QR scanner and generator. Read QR codes and common 1D barcodes, or make codes for links, Wi-Fi, contacts, email, phone, SMS and locations. Wi-Fi results can be added through Android's own add-network screen; contacts open the contact importer. No account, no analytics, no upload — it works with Wi-Fi off.",
-  "icon": "https://raw.githubusercontent.com/rudra-th/qr-generator/main/icons/icon-512.png",
-  "version": "Latest",
-  "latestVersion": "Latest",
-  "downloadUrl": "#",
-  "repoUrl": "https://github.com/rudra-th/qr-generator",
-  "githubRepo": "rudra-th/qr-generator",
-  "releaseKeyword": "qr-offline",
-  "packageName": "com.rudra.qroffline",
-  "category": "Utility",
-  "platform": "Android",
-  "size": "Varies",
-  "author": "Rudra",
-  "screenshots": [
-    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/app-phone.png",
-    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/app.png",
-    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/landing-phone.png"
-  ]
-}
-```
-
-If you prefer a pull request: fork Orion-Data, add that object to the end of the
-`apps` array in `apps.json`, and open a PR that says it is a new app entry and
-links the release. The maintainer asks for an issue first on significant
-changes; an app entry is small, but an issue is still the safer start.
+If Orion asks for a pull request instead: fork Orion-Data, add the object from
+[`store/orion-entry.json`](store/orion-entry.json) to the end of the `apps`
+array in `apps.json`, and open a PR that says it is a new app entry and links the
+release. The maintainer asks for an issue first on significant changes; an app
+entry is small, but an issue is still the safer start.
 
 ### Why this entry works
 
