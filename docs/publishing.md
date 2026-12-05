@@ -14,9 +14,13 @@ for the FOSS Android stores is in [`../fastlane/metadata/android/en-US/`](../fas
 
 ## Where this stands
 
-- No store accounts exist yet. The account table below is the first task.
-- The Orion entry is ready; it will be submitted by hand from
-  [`store/orion-issue.md`](store/orion-issue.md).
+- **Orion Store is done.** `qr-offline` entered the catalogue on 2026-12-04.
+  The listing resolves the APK from this repo's releases, so the badge in
+  `README.md` and on the landing page needs no maintenance between releases:
+  <https://rookieenough.github.io/Orion-Data/app/?id=qr-offline>
+- No other store accounts exist yet. The account table below is the first task.
+- [`store/orion-issue.md`](store/orion-issue.md) is the submission that was
+  posted, kept as the record of what was approved.
 - The APK's Wi-Fi, contact and paste flows are implemented and compiled, but
   have **not** been verified on a physical phone. No listing here claims they
   have.
@@ -126,10 +130,21 @@ Their inclusion policy: <https://izzyondroid.org/docs/General/App_Inclusion_Poli
 
 ---
 
-## 2. Orion Store — do this second
+## 2. Orion Store — listed
 
 **Cost:** free. **Account:** none for you; Orion reviews the submission.
 **Effort:** one issue or one pull request. **Review:** manual, by one person.
+**Status:** approved 2026-12-04, in the catalogue as `qr-offline`.
+
+The badge in `README.md` and the two buttons on the landing page use the store's
+own hand-off page, which tries `orionstore://app/qr-offline` and falls back to a
+download link when the store is not installed:
+
+<https://rookieenough.github.io/Orion-Data/app/?id=qr-offline>
+
+Both badges are drawn in the app's palette: [`icons/orion-badge.png`](../icons/orion-badge.png)
+and [`icons/apk-badge.png`](../icons/apk-badge.png), 3.5:1, cream on ink. Do not
+hot-link Orion's own purple artwork; it clashes with the orange call to action.
 
 Orion is a FOSS Android/TV/Windows store whose catalogue is
 [`RookieEnough/Orion-Data`](https://github.com/RookieEnough/Orion-Data). Apps
@@ -420,7 +435,7 @@ Chrome listing is approved.
 | # | Store | Cost | Work | Why now |
 |---|---|---|---|---|
 | 1 | IzzyOnDroid | free | one issue | Fastest real Android listing; tests the APK and metadata |
-| 2 | Orion Store | free | one issue | FOSS audience that matches the product |
+| 2 | ~~Orion Store~~ | free | one issue | **listed 2026-12-04** |
 | 3 | Edge Add-ons | free | upload zip | Free dry run for the Chrome listing |
 | 4 | Chrome Web Store | ~$5 | upload + privacy form | The main extension audience |
 | 5 | Google Play | $25 | AAB + 12 testers × 14 days | Largest Android audience, slowest gate |

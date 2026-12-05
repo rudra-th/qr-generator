@@ -8,7 +8,12 @@ Everything runs in the tab. No account, no upload, no API, no analytics. Turn th
 [![Tests](https://img.shields.io/badge/tests-20%20passing-17150f?style=flat-square)](tests/qr.test.js)
 [![License](https://img.shields.io/github/license/rudra-th/qr-generator?style=flat-square&color=ff5a1f)](LICENSE)
 
-**[Open the app](https://qrcodeit.surge.sh/app.html)** · **[Get the APK](https://qrcodeit.surge.sh/downloads/qr-offline-1.1.apk)** · **[Chrome extension](extension/)** · **[Privacy](https://qrcodeit.surge.sh/privacy.html)** · **[Releases](https://github.com/rudra-th/qr-generator/releases)**
+<p>
+  <a href="https://rookieenough.github.io/Orion-Data/app/?id=qr-offline"><img src="icons/orion-badge.png" height="52" alt="Get it on Orion Store"></a>
+  <a href="https://qrcodeit.surge.sh/downloads/qr-offline-1.1.apk"><img src="icons/apk-badge.png" height="52" alt="Download the Android APK"></a>
+</p>
+
+**[Open the app](https://qrcodeit.surge.sh/app.html)** · **[Chrome extension](extension/)** · **[Privacy](https://qrcodeit.surge.sh/privacy.html)** · **[Releases](https://github.com/rudra-th/qr-generator/releases)**
 
 ![The landing page](docs/screenshots/landing.png)
 
@@ -212,11 +217,14 @@ Every shipped version is tagged and published with a changelog and the signed AP
 
 ### Store listings
 
-The APK and the extension are being submitted to the FOSS Android stores first,
-then the browser stores and Google Play. The checklist, the listing copy and
-the Orion catalogue entry are in [`docs/publishing.md`](docs/publishing.md) and
-[`docs/store-listing.md`](docs/store-listing.md). Until a listing is live, the
-downloads above are the canonical ones.
+The Android build is listed on **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=qr-offline)**,
+a free and open-source FOSS store that installs apps straight from their GitHub
+releases. Updates follow the tags here, so a new release reaches the listing
+without another submission.
+
+IzzyOnDroid, the browser stores and Google Play are still to come. The checklist
+and the listing copy are in [`docs/publishing.md`](docs/publishing.md) and
+[`docs/store-listing.md`](docs/store-listing.md).
 
 ---
 

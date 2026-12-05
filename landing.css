@@ -104,6 +104,19 @@ button { font-family: inherit; }
 .btn-ink-quiet { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
 .btn-ink-quiet:hover { background: rgba(23, 21, 15, .08); }
 
+/* Store badges are artwork: 3.5:1, drawn in the same cream and ink as the page.
+   The hover lift is the only motion, so the pair stays quiet next to the buttons. */
+.store-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.store-badge {
+  display: inline-flex;
+  line-height: 0;
+  transition: transform var(--t) var(--ease), filter var(--t) var(--ease);
+}
+.store-badge img { display: block; width: auto; height: 52px; }
+.store-badge:hover { transform: translateY(-2px); filter: drop-shadow(0 8px 16px rgba(23, 21, 15, .18)); }
+.store-badge:active { transform: translateY(0); }
+.cta .store-badge:focus-visible { outline-color: var(--ink); }
+
 /* ---------- header ---------- */
 .site-head {
   position: absolute;
@@ -753,6 +766,9 @@ html.js .reveal.in {
 @media (max-width: 620px) {
   .site-nav a:not(:last-child) { display: none; }
   .hero-actions .btn { flex: 1; padding-inline: 14px; }
+  .store-badge img { height: 42px; }
+  .cta-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cta-actions .btn { grid-column: 1 / -1; }
   .scene-head h2, .proof-lead h2, .stats h2 { font-size: 32px; }
   .make-body { grid-template-columns: minmax(0, 1fr); }
   .make-plate { width: min(52vw, 190px); }
@@ -771,5 +787,5 @@ html.js .reveal.in {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   html.js .reveal { opacity: 1; transform: none; transition: none; }
-  .btn, .site-nav a, .make-chip, .stats-seg button { transition: none; }
+  .btn, .store-badge, .site-nav a, .make-chip, .stats-seg button { transition: none; }
 }
