@@ -15,10 +15,10 @@
   "size": "Varies",
   "author": "Rudra Thorat",
   "screenshots": [
-    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/phone-create-link.png",
-    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/phone-scan.png",
-    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/phone-recent.png",
-    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/phone-result-wifi.png",
-    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/phone-settings.png"
+    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/phone-dark-create-link.png",
+    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/phone-dark-scan.png",
+    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/phone-dark-recent.png",
+    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/phone-dark-result-wifi.png",
+    "https://raw.githubusercontent.com/rudra-th/qr-generator/main/docs/screenshots/phone-dark-settings.png"
   ]
 }

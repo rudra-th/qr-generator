@@ -91,6 +91,18 @@ public class QrNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /* The navigation bar is no longer padded natively, so the page asks for
+       its height to reserve room for it inside the dock. */
+    @PluginMethod
+    public void getBottomInset(PluginCall call) {
+        JSObject result = new JSObject();
+        int css = getActivity() instanceof MainActivity
+            ? ((MainActivity) getActivity()).getBottomInsetCss()
+            : 0;
+        result.put("cssPx", css);
+        call.resolve(result);
+    }
+
     @PluginMethod
     public void saveFile(PluginCall call) {
         String data = call.getString("base64");

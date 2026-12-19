@@ -5,6 +5,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import android.webkit.WebView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
@@ -20,6 +21,7 @@ public class MainActivity extends BridgeActivity {
     private View contentRoot;
     private View webView;
     private View webFrame;
+    private int bottomInsetPx;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -49,12 +51,31 @@ public class MainActivity extends BridgeActivity {
                 );
 
                 /* adjustResize still shrinks the window for the keyboard, so
-                   adding the IME inset here too would leave a dead band. */
-                webFrame.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                   adding the IME inset here too would leave a dead band. The
+                   bottom bar is the exception: the WebView runs all the way
+                   under it so the dock's own background reaches the screen
+                   edge, and the page gets the inset in CSS pixels instead. */
+                webFrame.setPadding(bars.left, bars.top, bars.right, 0);
+                bottomInsetPx = bars.bottom;
+                pushBottomInset();
                 return insets;
             });
             ViewCompat.requestApplyInsets(contentRoot);
         }
+    }
+
+    /** The navigation/gesture bar height in CSS pixels, for the page's dock. */
+    public int getBottomInsetCss() {
+        float density = getResources().getDisplayMetrics().density;
+        return density > 0 ? Math.round(bottomInsetPx / density) : 0;
+    }
+
+    private void pushBottomInset() {
+        if (!(webView instanceof WebView)) return;
+        final WebView view = (WebView) webView;
+        final String script =
+            "window.__qrSetInsetBottom && window.__qrSetInsetBottom(" + getBottomInsetCss() + ")";
+        view.post(() -> view.evaluateJavascript(script, null));
     }
 
     /**

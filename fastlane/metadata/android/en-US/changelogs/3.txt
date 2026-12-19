@@ -1,0 +1,6 @@
+The bottom bar now sits where it belongs on Android.
+
+- The dock's background runs all the way to the screen edge, under the gesture bar, and its three tabs sit just above it instead of floating with a strip of paper underneath.
+- Store screenshots are now the dark theme: Create, Scan, Recent and a scanned Wi-Fi code with Connect.
+
+No new permissions, no new features.

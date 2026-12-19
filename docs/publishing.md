@@ -4,8 +4,8 @@ Everything needed to put the app in front of people, store by store. The order
 below is deliberate: the free, fast, developer-signed routes first, the paid
 ones once the listing copy has been tested somewhere real.
 
-Current release: `v1.1.0`, versionCode `2`, versionName `1.1`.
-APK: <https://qrcodeit.surge.sh/downloads/qr-offline-1.1.apk>
+Current release: `v1.2.0`, versionCode `3`, versionName `1.2`.
+APK: <https://qrcodeit.surge.sh/downloads/qr-offline-1.2.apk>
 Extension zip: <https://qrcodeit.surge.sh/downloads/qr-offline-extension-1.1.zip>
 Privacy policy: <https://qrcodeit.surge.sh/privacy.html>
 
@@ -73,9 +73,9 @@ store graphics are the only place the product is seen before install.
 
 ### Release hygiene, every time
 
-1. Bump `versionCode` in `app/android/app/build.gradle` (currently `2`).
-2. Bump `versionName` to match the tag (`1.1`).
-3. Bump `CACHE_VERSION` in `sw.js` if any precached file changed (currently `v20`).
+1. Bump `versionCode` in `app/android/app/build.gradle` (currently `3`).
+2. Bump `versionName` to match the tag (`1.2`).
+3. Bump `CACHE_VERSION` in `sw.js` if any precached file changed (currently `v22`).
 4. Build, sign, and keep the same keystore forever. Losing it means the app can
    never be updated on any store.
 5. Tag `vX.Y.Z`, publish the release with the APK and the extension zip.
@@ -89,7 +89,7 @@ not this repo. They are gitignored on purpose.
 
 ### What to check on every listing after it goes live
 
-- The APK installs on a clean device and reports version `1.1` (code `2`).
+- The APK installs on a clean device and reports version `1.2` (code `3`).
 - Make a Wi-Fi code, scan it, and add the network.
 - Make a vCard, scan it, and reach the contact importer.
 - The privacy policy URL loads without a login.
@@ -107,12 +107,12 @@ IzzyOnDroid is a FOSS Android repo that accepts developer-signed APKs attached
 to a tagged release. It is the fastest real store for this app because it does
 not build from source.
 
-1. Check the APK is under 30 MB (**3.4 MB** — fine) and attached to the latest
+1. Check the APK is under 30 MB (**3.5 MB** — fine) and attached to the latest
    release.
 2. Confirm Fastlane metadata exists (it does now):
    `title.txt`, `short_description.txt` (≤ 80 chars), `full_description.txt`,
    `images/icon.png`, `images/phoneScreenshots/1..4.png`, and
-   `changelogs/2.txt`.
+   `changelogs/3.txt`.
 3. Open a new issue at <https://codeberg.org/IzzyOnDroid/repodata/issues>
    titled `New app: QR / Offline (com.rudra.qroffline)` and include:
    - repo URL, licence (MIT), package name;
@@ -173,8 +173,11 @@ entry is small, but an issue is still the safer start.
 
 - `"downloadUrl": "#"` tells Orion to use the release tier.
 - `githubRepo` plus `releaseKeyword: "qr-offline"` makes Orion pick
-  `qr-offline-1.1.apk` from the latest GitHub release, so future tags update
+  `qr-offline-1.2.apk` from the latest GitHub release, so future tags update
   automatically.
+- The sheet's screenshots are the four `fastlane/metadata/android/en-US/images/phoneScreenshots/1–4.png`
+  files on `main` (currently the dark set). Replacing those files updates the
+  listing without a new issue.
 - No screenshots are required for the grid, but the sheet looks empty without
   them.
 
@@ -313,7 +316,7 @@ you still need the upload key for every future release.
 **Effort:** APK upload plus listing. **Review:** 1–3 days.
 
 1. <https://seller.samsungapps.com> → register as a seller.
-2. **Add app** → Android → upload `qr-offline-1.1.apk`.
+2. **Add app** → Android → upload `qr-offline-1.2.apk`.
 3. Fill the listing: name, description, category (Tools), screenshots, icon.
 4. Set price free, countries, and submit.
 5. Samsung may ask for a binary verification or a content rating; the app has
@@ -368,9 +371,9 @@ RepoType: git
 Repo: https://github.com/rudra-th/qr-generator
 
 Builds:
-  - versionName: "1.1"
-    versionCode: 2
-    commit: v1.1.0
+  - versionName: "1.2"
+    versionCode: 3
+    commit: v1.2.0
     subdir: app/android
     gradle:
       - assembleRelease
@@ -382,8 +385,8 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.1
-CurrentVersionCode: 2
+CurrentVersion: 1.2
+CurrentVersionCode: 3
 ```
 
 Verify the recipe on a clean checkout before opening the MR. Open it at

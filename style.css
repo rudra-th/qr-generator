@@ -42,6 +42,11 @@
 
   --page: 1040px;
   --tabbar: 66px;
+
+  /* The bottom system-bar inset. On the web it is the browser's own safe area;
+     inside the APK, native.js overwrites it with the value MainActivity reads
+     from the window, because the WebView now draws behind the gesture bar. */
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 [data-theme="dark"] {
@@ -81,7 +86,7 @@ body {
   background: var(--paper);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 16px);
+  padding-bottom: calc(var(--tabbar) + var(--inset-bottom) + 16px);
   overscroll-behavior-y: contain;
 }
 
@@ -188,7 +193,7 @@ main {
   right: 0;
   bottom: 0;
   z-index: 40;
-  padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  padding: 6px 10px calc(6px + var(--inset-bottom));
   background: var(--surface);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   border-top: 1px solid var(--line);
@@ -410,7 +415,7 @@ main {
   max-height: 82vh;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 6px 20px calc(20px + env(safe-area-inset-bottom));
+  padding: 6px 20px calc(20px + var(--inset-bottom));
   background: var(--surface);
   border-radius: var(--r-xl) var(--r-xl) 0 0;
   box-shadow: var(--shadow-sheet);
@@ -927,7 +932,7 @@ select {
   max-height: 88vh;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 6px 20px calc(24px + env(safe-area-inset-bottom));
+  padding: 6px 20px calc(24px + var(--inset-bottom));
   background: var(--surface);
   border-radius: var(--r-xl) var(--r-xl) 0 0;
   box-shadow: var(--shadow-sheet);
@@ -1067,7 +1072,7 @@ select {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 16px);
+  bottom: calc(var(--tabbar) + var(--inset-bottom) + 16px);
   z-index: 70;
   display: flex;
   align-items: center;

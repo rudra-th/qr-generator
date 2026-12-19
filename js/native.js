@@ -58,6 +58,29 @@
     }
   }
 
+  /* The APK's WebView runs under the bottom gesture bar, so the dock paints to
+     the screen edge and its tabs sit above the bar. MainActivity pushes the
+     inset on every change; asking once covers the page loading after the first
+     inset pass. */
+  function applyBottomInset(cssPx) {
+    var n = Number(cssPx);
+    if (!isFinite(n) || n < 0) n = 0;
+    document.documentElement.style.setProperty('--inset-bottom', n + 'px');
+  }
+
+  global.__qrSetInsetBottom = applyBottomInset;
+
+  function syncBottomInset() {
+    try {
+      plugin.getBottomInset().then(function (result) {
+        if (result) applyBottomInset(result.cssPx);
+      }).catch(function () {});
+    } catch (error) {}
+  }
+
+  syncBottomInset();
+  global.addEventListener('resize', syncBottomInset);
+
   global.Native = {
     openExternal: function (url) {
       return plugin.openExternal({ url: String(url) });

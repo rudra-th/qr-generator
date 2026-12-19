@@ -12,7 +12,7 @@ version block at the bottom when a release ships.
 |---|---|
 | Name | **QR / Offline** |
 | Package (Android) | `com.rudra.qroffline` |
-| Version | `1.1` / versionCode `2` |
+| Version | `1.2` / versionCode `3` |
 | Extension ID | assigned by the browser on first upload |
 | Category (Android) | Tools / Utility |
 | Category (browser) | Productivity |
@@ -149,17 +149,21 @@ GitHub topics (already applied):
 | App icon | 512 × 512 PNG | `icons/icon-512.png` |
 | Adaptive / maskable icon | 512 × 512 PNG | `icons/icon-maskable-512.png` |
 | Feature graphic | 1024 × 500 PNG | **to make** |
-| Phone screenshots | 4 × 1080 × 1920 PNG | `fastlane/metadata/android/en-US/images/phoneScreenshots/1–4.png` (sources: `docs/screenshots/phone-*.png`) |
+| Phone screenshots | 4 × 1080 × 1920 PNG, dark | `fastlane/metadata/android/en-US/images/phoneScreenshots/1–4.png` (sources: `docs/screenshots/phone-dark-*.png`) |
 | Chrome screenshots | 1280 × 800 or 640 × 400 | **to make from the popup** |
 | Chrome small promo tile | 440 × 280 | **to make** |
 | Orion icon | any square URL | raw GitHub `icons/icon-512.png` |
-| Orion screenshots | phone screenshots | raw GitHub `docs/screenshots/phone-*.png` |
+| Orion screenshots | phone screenshots | raw GitHub `docs/screenshots/phone-dark-*.png` |
 
-The phone screenshots are the app itself: Create with a live code, Scan, Recent,
-and a scanned Wi-Fi code with **Connect**. They are captured from the web build
-at a 432 × 768 viewport (2.5×) — the same UI the APK bundles; the Wi-Fi shot is
-taken with the native bridge present so it matches the APK, not the browser
-fallback.
+The phone screenshots are the app itself in its dark theme: Create with a live
+code, Scan, Recent, and a scanned Wi-Fi code with **Connect** (Settings is the
+fifth source, kept in `docs/screenshots/phone-dark-settings.png`). They are
+captured from the web build at a 432 × 768 viewport (2.5×) — the same UI the APK
+bundles; the Wi-Fi shot is taken with the native bridge present so it matches the
+APK, not the browser fallback. The light originals stay in
+`docs/screenshots/phone-*.png`. The dock was checked on the emulator after the
+1.2 inset fix: its background now reaches the screen edge under the gesture bar,
+and the tabs sit just above it.
 
 The feature graphic and the Chrome screenshots are the only listing assets not
 already in the repo. Everything else can be uploaded as it is.
@@ -212,6 +216,20 @@ at the user's request.
 **Remote code:** none. All JavaScript is packaged in the extension and the APK.
 
 ---
+
+## Release notes — 1.2.0
+
+```text
+The bottom bar now sits where it belongs on Android.
+
+• The dock's background runs all the way to the screen edge, under the gesture
+  bar, and its three tabs sit just above it instead of floating with a strip of
+  paper underneath.
+• Store screenshots are now the dark theme: Create, Scan, Recent and a scanned
+  Wi-Fi code with Connect.
+
+No new permissions, no new features, no data collection.
+```
 
 ## Release notes — 1.1.0
 

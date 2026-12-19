@@ -10,7 +10,7 @@ Everything runs in the tab. No account, no upload, no API, no analytics. Turn th
 
 <p>
   <a href="https://rookieenough.github.io/Orion-Data/app/?id=qr-offline"><img src="icons/orion-badge.png" height="52" alt="Get it on Orion Store"></a>
-  <a href="https://qrcodeit.surge.sh/downloads/qr-offline-1.1.apk"><img src="icons/apk-badge.png" height="52" alt="Download the Android APK"></a>
+  <a href="https://qrcodeit.surge.sh/downloads/qr-offline-1.2.apk"><img src="icons/apk-badge.png" height="52" alt="Download the Android APK"></a>
 </p>
 
 **[Open the app](https://qrcodeit.surge.sh/app.html)** · **[Chrome extension](extension/)** · **[Privacy](https://qrcodeit.surge.sh/privacy.html)** · **[Releases](https://github.com/rudra-th/qr-generator/releases)**
@@ -92,7 +92,7 @@ The landing page is at <https://qrcodeit.surge.sh>. Its hero draws a real, scann
 
 ### The Android app
 
-[**qr-offline-1.1.apk**](https://qrcodeit.surge.sh/downloads/qr-offline-1.1.apk) · about 3.5 MB · `minSdk 24`
+[**qr-offline-1.2.apk**](https://qrcodeit.surge.sh/downloads/qr-offline-1.2.apk) · about 3.5 MB · `minSdk 24`
 
 Signed, self-contained, and identical to the web app apart from the native bridges for saving, sharing, opening links, pasting from the clipboard, adding a Wi-Fi network and importing a contact. No network permission is needed to scan or generate, and adding a Wi-Fi network uses Android's own screen, so the app asks for no location or nearby-devices permission.
 
@@ -210,6 +210,8 @@ surge . qrcodeit.surge.sh
 Every shipped version is tagged and published with a changelog and the signed APK:
 
 **[github.com/rudra-th/qr-generator/releases](https://github.com/rudra-th/qr-generator/releases)**
+
+`1.2.0` fixes the bottom dock on Android: its background now runs to the screen edge under the gesture bar, with the tabs just above it. The store screenshots are now the dark theme, and the Orion listing picks them up from the fastlane folder.
 
 `1.1.0` rebuilds the extension around two tabs (Create and Scan) with real fields, persistent clickable highlights and a one-time all-sites grant, and makes the app act on what it reads: Android's own add-network screen for a Wi-Fi code, the contact importer for a vCard, and a real system clipboard read for **Paste**. The landing page asks for the same fields instead of payload text.
 
