@@ -3,17 +3,17 @@
 **A QR scanner, a QR generator, and nothing in between.**
 Everything runs in the tab. No account, no upload, no API, no analytics. Turn the Wi-Fi off and it still works.
 
-[![Live site](https://img.shields.io/badge/live-qrcodeit.surge.sh-ff5a1f?style=flat-square)](https://qrcodeit.surge.sh)
+[![Live site](https://img.shields.io/badge/live-rudra--th.github.io%2Fqr--generator-ff5a1f?style=flat-square)](https://rudra-th.github.io/qr-generator/)
 [![Release](https://img.shields.io/github/v/release/rudra-th/qr-generator?style=flat-square&color=17150f)](https://github.com/rudra-th/qr-generator/releases/latest)
 [![Tests](https://img.shields.io/badge/tests-20%20passing-17150f?style=flat-square)](tests/qr.test.js)
 [![License](https://img.shields.io/github/license/rudra-th/qr-generator?style=flat-square&color=ff5a1f)](LICENSE)
 
 <p>
   <a href="https://rookieenough.github.io/Orion-Data/app/?id=qr-offline"><img src="icons/orion-badge.png" height="52" alt="Get it on Orion Store"></a>
-  <a href="https://qrcodeit.surge.sh/downloads/qr-offline-1.2.apk"><img src="icons/apk-badge.png" height="52" alt="Download the Android APK"></a>
+  <a href="https://rudra-th.github.io/qr-generator/downloads/qr-offline-1.2.apk"><img src="icons/apk-badge.png" height="52" alt="Download the Android APK"></a>
 </p>
 
-**[Open the app](https://qrcodeit.surge.sh/app.html)** · **[Chrome extension](extension/)** · **[Privacy](https://qrcodeit.surge.sh/privacy.html)** · **[Releases](https://github.com/rudra-th/qr-generator/releases)**
+**[Open the app](https://rudra-th.github.io/qr-generator/app.html)** · **[Chrome extension](extension/)** · **[Privacy](https://rudra-th.github.io/qr-generator/privacy.html)** · **[Releases](https://github.com/rudra-th/qr-generator/releases)**
 
 ![The landing page](docs/screenshots/landing.png)
 
@@ -84,15 +84,15 @@ Type once and the code draws as you go. No generate button, no spinner.
 
 ### The web app
 
-<https://qrcodeit.surge.sh/app.html>
+<https://rudra-th.github.io/qr-generator/app.html>
 
 Nothing to install. On iPhone and Android, "Add to Home Screen" gives you an offline copy.
 
-The landing page is at <https://qrcodeit.surge.sh>. Its hero draws a real, scannable code as you type, including with JavaScript off, and the **Make a code** card asks for a network name and password, or a name and phone number, rather than raw payload text.
+The landing page is at <https://rudra-th.github.io/qr-generator/>. Its hero draws a real, scannable code as you type, including with JavaScript off, and the **Make a code** card asks for a network name and password, or a name and phone number, rather than raw payload text.
 
 ### The Android app
 
-[**qr-offline-1.2.apk**](https://qrcodeit.surge.sh/downloads/qr-offline-1.2.apk) · about 3.5 MB · `minSdk 24`
+[**qr-offline-1.2.apk**](https://rudra-th.github.io/qr-generator/downloads/qr-offline-1.2.apk) · about 3.5 MB · `minSdk 24`
 
 Signed, self-contained, and identical to the web app apart from the native bridges for saving, sharing, opening links, pasting from the clipboard, adding a Wi-Fi network and importing a contact. No network permission is needed to scan or generate, and adding a Wi-Fi network uses Android's own screen, so the app asks for no location or nearby-devices permission.
 
@@ -103,7 +103,7 @@ Signed, self-contained, and identical to the web app apart from the native bridg
 3. **Load unpacked** and choose the `extension` folder
 4. Pin it, or press `Ctrl+Shift+Q` (`⌘⇧Q` on macOS)
 
-Prefer a file? [**qr-offline-extension-1.1.zip**](https://qrcodeit.surge.sh/downloads/qr-offline-extension-1.1.zip) — unzip it anywhere, then load that folder.
+Prefer a file? [**qr-offline-extension-1.1.zip**](https://rudra-th.github.io/qr-generator/downloads/qr-offline-extension-1.1.zip) — unzip it anywhere, then load that folder.
 
 The popup is two tabs. **Create** opens on *This page* with a code for the tab you are on, and its other chips ask for real fields — a network name and password for Wi-Fi, a name and number for a contact — rather than raw payload text. **Scan** finds every code already on the page, puts a clickable box on each one, and lists what it read. Everything ships inside the extension; nothing is fetched at runtime. See [`extension/README.md`](extension/README.md).
 
@@ -197,11 +197,11 @@ The build copies `app.html` to `www/index.html`, strips the landing markers out 
 
 Markup and scripts revalidate online (`cache: 'no-cache'`) and fall back to cache offline. Icons stay cache-first.
 
-Deploy the site with any static host. This one is published with:
+Deploy the site with any static host. This one is published from the `gh-pages` branch to GitHub Pages:
 
-```bash
-surge . qrcodeit.surge.sh
-```
+<https://rudra-th.github.io/qr-generator/>
+
+The site is fully relative-path, so the same files also run from a domain root.
 
 ---
 

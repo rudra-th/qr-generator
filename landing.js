@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var DEFAULT_TEXT = 'https://qrcodeit.surge.sh/';
+  var DEFAULT_TEXT = 'https://rudra-th.github.io/qr-generator/';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   var desktop = window.matchMedia && window.matchMedia('(min-width: 1100px)');
   var hasQR = !!(window.QR && window.QR.draw);

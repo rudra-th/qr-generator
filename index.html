@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#f6f3ec">
 <title>QR / Offline — scan and make QR codes on your device</title>
 <meta name="description" content="A QR scanner and generator that runs on your device. No account, no upload, no network. Open it in a tab, install it to your home screen, or run the signed Android build.">
+<link rel="canonical" href="https://rudra-th.github.io/qr-generator/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2317150f'/%3E%3Cpath d='M7 11V8.5A1.5 1.5 0 0 1 8.5 7H11' stroke='%23ff5a1f' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M13 7h2.5A1.5 1.5 0 0 1 17 8.5V11' stroke='%23f6f3ec' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M17 13v2.5a1.5 1.5 0 0 1-1.5 1.5H13' stroke='%23f6f3ec' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M11 17H8.5A1.5 1.5 0 0 1 7 15.5V13' stroke='%23f6f3ec' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="landing.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -49,7 +50,7 @@
         <form class="hero-live" id="heroLive" autocomplete="off">
           <label class="hero-label" for="heroText">Type a link or a line of text</label>
           <div class="hero-field">
-            <input id="heroText" name="heroText" type="text" value="https://qrcodeit.surge.sh/" spellcheck="false" autocomplete="off">
+            <input id="heroText" name="heroText" type="text" value="https://rudra-th.github.io/qr-generator/" spellcheck="false" autocomplete="off">
             <button class="hero-clear" id="heroClear" type="button" aria-label="Reset the text" hidden>Reset</button>
           </div>
           <p class="hero-note" id="heroNote" role="status" aria-live="polite">This code is real. Scan it with a phone.</p>
@@ -125,10 +126,10 @@
               <span class="tag">Link</span>
               <span class="scan-result-kind">Read in 0.2 s</span>
             </div>
-            <p class="scan-result-title">qrcodeit.surge.sh</p>
+            <p class="scan-result-title">rudra-th.github.io/qr-generator/</p>
             <p class="scan-result-sub">Opens in your browser</p>
             <div class="scan-result-actions">
-              <a class="btn btn-primary" href="https://qrcodeit.surge.sh/app.html">Open link</a>
+              <a class="btn btn-primary" href="app.html">Open link</a>
               <button class="btn btn-quiet" type="button" id="scanCopy">Copy text</button>
               <button class="btn btn-quiet" type="button" id="scanNext">Scan next</button>
             </div>
